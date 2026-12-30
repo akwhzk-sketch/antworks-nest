@@ -1,0 +1,3740 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>ANTWORKS · 여왕의 첫 둥지</title>
+<meta name="theme-color" content="#07121e">
+<meta name="description" content="푸른 젤 속 작은 개미 사육장. 여왕개미 한 마리부터 서른 식구까지, 직접 확대하고 시간을 조절해 보세요.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="ANTWORKS · 여왕의 첫 둥지">
+<meta property="og:description" content="화면을 만져 개미를 따라가고 직접 시간을 조절하는 3D 개미 사육장">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 40'%3E%3Crect width='36' height='40' rx='10' fill='%23071725'/%3E%3Cg transform='rotate(30 18 20)' stroke='%23a8e9ff' stroke-width='2'%3E%3Cpath d='M16 9L10 3M20 9L26 3M16 15L7 11M20 15L29 11M15 18L5 20M21 18L31 20M15 21L7 30M21 21L29 30'/%3E%3Cellipse cx='18' cy='10' rx='3.5' ry='3.2'/%3E%3Cellipse cx='18' cy='18' rx='3.3' ry='4.6'/%3E%3Cellipse cx='18' cy='30' rx='5.3' ry='7'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--fg:#f1f9ff;--muted:#b6c9d3;--aqua:#87ebff;--line:#aeedff26}
+body{margin:0;overflow:hidden;background:#07121e;color:var(--fg);font:14px/1.5 "Segoe UI","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;user-select:none}
+button,select{font:inherit;border:none;cursor:pointer;color:inherit;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;min-height:40px;padding:0 11px;border-radius:12px;transition:color .15s,background .15s}
+button:hover{background:#c6f4ff20;color:white}
+button:focus-visible,select:focus-visible{outline:2px solid var(--aqua)}
+button[aria-pressed=true]{background:#7ce8ff20;color:var(--aqua)}
+button:disabled{opacity:.4;cursor:default}
+button svg{pointer-events:none;width:20px;height:20px;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+[hidden]{display:none!important}
+#hud{pointer-events:none;position:fixed;inset:0;background:linear-gradient(#020c18af,transparent 14%,transparent 83%,#000b18ba);transition:opacity .38s}
+#hud.idle{opacity:0}
+#hud.idle *{pointer-events:none}
+header,#dock,.stats,#tag,#help,#observe{pointer-events:auto}
+header{position:absolute;left:3vw;right:3vw;top:clamp(10px,3.1vh,36px);display:flex;align-items:center;gap:12px}
+.logo{height:37px;width:35px;fill:none;stroke:var(--aqua);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.brand{letter-spacing:.22em;font-size:18px;font-weight:650;line-height:1.3}
+.kicker{font:10px/1.4 Consolas,monospace;letter-spacing:.2em;color:#b0d5e2;margin-top:4px}
+#clock,#population{display:flex;align-items:center;gap:9px;font:13px Consolas,monospace;letter-spacing:.05em}
+#clock{margin-left:auto}
+#lamp{height:6px;width:6px;border-radius:50%;background:#84ffc7;box-shadow:0 0 9px #60ffc7}
+#population{color:#d9edf5;border-left:1px solid var(--line);padding:5px 10px 5px 20px;margin-left:8px}
+#population span:last-child{letter-spacing:0;font:12px "Malgun Gothic",sans-serif}
+.glass{border:1px solid var(--line);background:linear-gradient(145deg,#142734e8,#07101de8);backdrop-filter:blur(22px);box-shadow:0 10px 38px #0004,inset 0 1px #fff1}
+#dock{position:absolute;bottom:clamp(12px,4.1vh,48px);left:50%;transform:translateX(-50%);display:flex;align-items:center;padding:7px 10px;gap:4px;border-radius:22px}
+#dock button{min-width:40px}
+#pause{background:var(--aqua);color:#052333;border-radius:15px}
+#pause:hover{background:#c2f7ff}
+#speed{font:600 15px Consolas,monospace;min-width:58px!important}
+.sep{height:23px;width:1px;background:var(--line);margin:0 6px}
+#zoom{font:12px Consolas,monospace;min-width:47px;text-align:center;color:#dcf6ff}
+#tag{position:absolute;top:15vh;left:3vw;border-left:2px solid var(--aqua);padding:6px 14px;background:linear-gradient(90deg,#061320ce,#06132000);text-shadow:0 1px 8px #000}
+#tag b{font:600 15px Consolas,monospace;letter-spacing:.08em}
+#tag span{display:block;color:#c4eaf6;margin-top:4px}
+.stats{position:absolute;top:clamp(75px,12vh,150px);right:3vw;width:min(295px,94vw);max-height:65vh;overflow:auto;border-radius:18px;padding:20px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1,h2,p{margin:0}
+h1{font-size:21px}h2{font-size:15px}
+dl{margin:12px 0 8px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+dl div{display:flex;justify-content:space-between;line-height:2}
+dt,.desc{font-size:13px;color:var(--muted)}dd{margin:0;font:14px/2 Consolas,monospace}
+#balance{font-size:12px;color:var(--aqua)}
+#observe,#help{position:absolute;bottom:calc(clamp(12px,4.1vh,48px) + 8px);font-size:13px;color:#d3e5ed}
+#observe{left:3vw}#help{right:3vw}
+#notice{position:fixed;left:50%;bottom:15%;transform:translateX(-50%);border-radius:14px;text-align:center;max-width:90vw;width:max-content;pointer-events:none}
+#notice:not(:empty){padding:11px 19px;background:#061221ed;border:1px solid #fff3}
+dialog{width:min(430px,94vw);border-radius:22px;padding:23px;color:var(--fg);max-height:90dvh}
+dialog::backdrop{background:#030c17a6;backdrop-filter:blur(6px)}
+.block{padding:17px 0;border-top:1px solid var(--line);margin-top:12px}
+.block p{line-height:1.7;margin-top:6px}
+.block:last-child{padding-bottom:0}
+.row{display:flex;gap:8px;margin-top:12px}
+.row>*{flex:1}
+.row button,.row select{background:#ffffff0e;border:1px solid var(--line);padding:6px 9px;min-width:0}
+.row button:hover{background:#71ddfa2b}
+.row .primary{background:#89ecff;color:#06273c;font-weight:600}
+.row .primary:hover{background:#c5f6ff}
+option{background:#0c1a27}
+kbd{border:1px solid var(--line);padding:2px 5px;border-radius:5px;color:white}
+#problem{position:fixed;inset:20% 5% auto;max-width:600px;background:#0d2334;padding:30px;border-radius:18px;margin:auto;white-space:pre-wrap;user-select:text}
+@media(max-width:980px){
+#observe span,#help span,#dock .label{display:none}
+}
+#ring{pointer-events:none;position:fixed;width:72px;height:72px;margin:-36px;border-radius:100%;box-shadow:inset 0 0 15px #9af5ff7a,0 0 10px #9af5ff50;border:2px solid #a1efff;opacity:0}
+#history{position:fixed;bottom:4vh;left:50%;transform:translateX(-50%);width:min(510px,95vw);padding:12px 17px;border-radius:18px}
+#history input{width:100%;accent-color:var(--aqua);cursor:pointer;margin:10px 0 2px}
+#history button,#review,#pile{background:#85deff16;color:var(--aqua);min-height:34px}
+#review,#pile{margin-top:12px;width:100%}
+#caption{position:absolute;left:50%;bottom:calc(clamp(12px,4.1vh,48px) + 121px);transform:translateX(-50%);width:max-content;max-width:92%;text-wrap:balance;font-size:17px;letter-spacing:-.025em;text-align:center}
+#caption:not(:empty){padding:8px 16px;border-radius:12px;background:#031424ce;animation:appear .32s ease-out}
+#hud:has(#tag:not([hidden]),#report:not([hidden])) #caption,body:has(#notice:not(:empty)) #caption{display:none}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+#index{font:13px Consolas,monospace}
+#royal{position:absolute;top:14vh;left:3vw;pointer-events:auto;min-width:178px;text-shadow:0 2px 8px #001327}
+#royal h2{font-size:17px;font-weight:600;letter-spacing:-.05em}
+#royal .meta{font:11px Consolas,monospace;letter-spacing:.14em;color:#ffd48b;display:flex;align-items:center;gap:7px;margin-bottom:4px}
+#royal .meta svg{width:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+#royal #progress{font-size:12px;color:#d5e9f4;margin:3px 0 12px}
+.brood{display:grid;gap:11px;grid-template-columns:repeat(4,auto);border-top:1px solid #b3edff3a;padding-top:9px}
+.brood span{font-size:11px;color:#c2dbe9;white-space:nowrap}
+.brood b{display:block;color:white;font:17px/1.4 Consolas,monospace}
+#energyRow{display:flex;align-items:center;gap:8px;font-size:11px;margin-top:8px;color:#ffe3b1}
+#energyRow meter{width:90px;height:8px;appearance:none;border:0;background:#415669;border-radius:5px}
+meter::-webkit-meter-bar{background:transparent;border:none}
+meter::-webkit-meter-optimum-value{background:#ffca78;border-radius:5px}
+#worldMap{position:absolute;right:3vw;top:14vh;pointer-events:auto;border:1px solid var(--line);border-radius:10px;background:#031627b8;overflow:hidden}
+#map{width:144px;height:102px;cursor:crosshair}
+#worldMap small{display:flex;justify-content:space-between;padding:4px 8px;font-size:10px;color:#d7edf7}
+#views{pointer-events:auto;position:absolute;left:50%;bottom:calc(clamp(12px,4.1vh,48px) + 68px);transform:translateX(-50%);display:flex;gap:3px;border-radius:14px;background:#021526a6;padding:3px}
+#views button{font-size:12px;min-height:31px;padding:0 14px}
+#views button[aria-pressed=true]{background:#edc37b33;color:#ffdf94}
+#views button:hover{color:white}
+body.large #tag{top:auto;bottom:18%;max-width:32vw}
+body.large #notice{bottom:calc(clamp(12px,4.1vh,48px) + 119px);font-size:13px}
+body.large #royal{background:radial-gradient(ellipse at left center,#02203880,transparent 80%);padding:12px 18px 15px;margin:-12px -18px -15px}
+body.large #hud:has(#report:not([hidden])) #worldMap{display:none}
+body.large #hud{background:linear-gradient(#010a16ba,transparent 16%,transparent 76%,#000b18d6),linear-gradient(100deg,#0213276e,transparent 31%)}
+body.large #zoom{min-width:54px}
+.stats{z-index:2}
+@media(max-width:820px),(max-height:610px){
+ #worldMap{display:none}
+ #royal{top:74px;min-width:0}
+ #royal .meta{display:none}
+ #royal h2{font-size:14px}
+ #royal #progress{font-size:11px;margin:2px 0}
+ .brood{position:fixed;right:3vw;top:72px;gap:7px;padding-top:0;border:0}
+ .brood b{font-size:15px}
+ #views button{padding:0 10px;font-size:11px}
+ body.large #tag{bottom:24%;max-width:75vw}
+}
+.touchGuide{display:none}
+/* The scene fills the display. Only overlay controls avoid the screen cutouts. */
+@media(max-width:695px),(max-width:980px) and (max-height:530px){
+ :root{
+  --top:max(6px,env(safe-area-inset-top,0px));--bottom:max(10px,env(safe-area-inset-bottom,0px));
+  --sides:max(8px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  --bars:110px
+ }
+ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ #hud{inset:var(--top) var(--sides) var(--bottom)}
+ body.large #hud{background:none}
+ #hud::before{content:"";position:fixed;inset:0;background:linear-gradient(#010a16ef,rgba(1,12,25,.75) 14%,transparent 32%,transparent 68%,#000f21de 100%);z-index:-1}
+ button,select{min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ button:active{background:#a2ecff38}
+ .brand{font-size:14px;letter-spacing:.13em}.logo{width:26px;height:30px}
+ .kicker,#population,#zoom,.sep{display:none}
+ header{inset:0 0 auto 6px;gap:2px}
+ header button,#observe,#help{width:44px;flex:none;padding:0}
+ #clock{font:600 13px/1.3 Consolas,monospace;letter-spacing:0;gap:5px;margin-right:4px}
+ #hud #royal{top:54px;left:9px;right:9px;margin:0;padding:0;display:grid;grid-template-columns:1fr auto;gap:7px 6px;align-items:center;background:none;pointer-events:none}
+ #royal h2{font-size:17px;line-height:1.3}
+ #royal #progress{font-size:13px;margin:0}
+ .brood{position:static;grid-column:1/-1;display:flex;justify-content:space-between;gap:0}
+ .brood span{display:flex;align-items:baseline;gap:5px;font-size:13px;color:#d9edf7}
+ .brood b{font:600 17px/1.2 Consolas,monospace}
+ #energyRow{grid-column:1/-1;margin:0;font-size:12px}
+ #energyRow meter{flex:1;height:6px}
+ #dock{bottom:0;width:min(100%,420px);border-radius:20px;padding:4px;gap:1px}
+ #hud #dock button,#hud #views button{min-width:0;padding:0;min-height:44px;flex:1 1 0}
+ #hud #dock #speed{min-width:0!important;flex-grow:1.32}
+ #views{bottom:60px;width:min(330px,100% - 92px);gap:0;padding:3px;background:#021526bd}
+ #hud #views button{font-size:clamp(13px,3.7vw,15px);letter-spacing:-.045em}
+ #hud #views #nest{flex-grow:1.23}
+ #observe,#help{bottom:63px}
+ #observe{left:max(0px,50% - 210px)}#help{right:max(0px,50% - 210px)}
+ #hud #tag{inset:auto auto calc(var(--bars) + 10px) 8px;max-width:calc(100% - 16px);font-size:13px;pointer-events:none}
+ #hud #tag b{font-size:14px}
+ body #notice,body.large #notice{bottom:calc(var(--bottom) + var(--bars) + 8px);font-size:14px}
+ body:has(#notice:not(:empty)) #tag{display:none}
+ .stats{top:50px;right:0;max-height:calc(100% - 60px);width:min(340px,100%);padding:15px}
+ dialog{padding:16px;max-width:calc(100vw - 2 * var(--sides));max-height:calc(100dvh - 2 * max(var(--top),var(--bottom)));overflow:auto}
+ dialog,dt,.desc,#balance{font-size:14px}
+ .row select{font-size:16px}
+ .row:has(#size){flex-direction:column}
+ .row button{white-space:normal}
+ #history{bottom:var(--bottom);width:min(460px,100% - 2 * var(--sides));padding:10px 14px}
+ #history .line{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #history #index{text-align:right}
+ #history button,#review,#pile{min-height:44px}
+ #caption{bottom:calc(var(--bars) + 8px);font-size:clamp(14px,3.95vw,17px)}
+ #history input{height:34px;margin:4px 0}
+ .touchGuide{display:block}
+ .keyGuide{display:none}
+}
+@media(max-width:490px){#full{display:none}}
+@media(max-width:366px){.logo{display:none}.brand{font-size:13px;letter-spacing:.10em}header{gap:0}}
+@media(max-height:610px) and (max-width:695px){#energyRow{display:none}}
+/* In landscape, keep the centre free by putting both toolbars on one line. */
+@media(min-width:540px) and (max-width:980px) and (max-height:530px){
+ :root{--bars:54px}
+ header{right:88px}
+ #observe,#help{top:0;bottom:auto;left:auto;right:44px}
+ #help{right:0}
+ #hud #royal{top:49px;display:flex;justify-content:space-between}
+ #royal h2{font-size:15px}
+ #progress,#energyRow{display:none}
+ .brood{width:min(58%,315px)}
+ body.large #dock{width:min(57%,420px);left:auto;right:max(0px,50% - 380px);transform:none}
+ #views{width:min(42%,330px);bottom:2px;left:max(0px,50% - 380px);transform:none}
+ #hud #views button{font-size:13px}
+ #hud #tag{bottom:57px;padding:4px 8px}
+ #activity{display:inline!important;margin-left:8px}
+}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="입체 젤 사육장. 개미를 누르면 추적하고, 드래그하면 회전합니다."></canvas>
+<div id="hud">
+<header>
+<svg class="logo" viewBox="0 0 36 40" aria-hidden="true"><g transform="rotate(30 18 20)"><path d="M16 8 10 3 7 5M20 8l6-5 3 2M16 15l-7-3-3-4M20 15l7-3 3-4M15 18l-8 1-3 4M21 18l8 1 3 4M15 21l-6 5-1 8M21 21l6 5 1 8"/><ellipse cx="18" cy="10" rx="3.5" ry="3.2"/><ellipse cx="18" cy="18" rx="3.3" ry="4.6"/><ellipse cx="18" cy="30" rx="5.3" ry="7"/></g></svg>
+<div><div class="brand">ANTWORKS</div><div class="kicker">DIGITAL HABITAT &nbsp; / &nbsp; 05</div></div>
+<div id="clock"><i id="lamp"></i><time id="time">00:00:00</time></div>
+<div id="population"><span id="count"></span><span>마리</span></div>
+<button id="tap" title="유리 두드리기 (K)" aria-pressed="false" data-icon="tap"></button>
+<button id="stats" title="관찰 기록" aria-pressed="false" data-icon="stats"></button>
+<button id="full" title="전체 화면 (F)" data-icon="full"></button>
+<button id="settings" title="사육장 설정 및 저장" data-icon="settings"></button>
+</header>
+<section id="royal" hidden>
+<div class="meta"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 5l5 4 5-7 5 7 5-4-3 10H5ZM6 18h12"/></svg>QUEEN &nbsp; / &nbsp; 01</div>
+<h2 id="chapter"></h2><div id="progress"></div>
+<div class="brood" id="brood"><span>알<b id="eggs">0</b></span><span>애벌레<b id="larvae">0</b></span><span>번데기<b id="pupae">0</b></span><span>일꾼<b id="workers">0</b></span></div>
+<div id="energyRow">여왕 에너지 <meter id="reserve" min="0" max="100" aria-label="여왕 에너지"></meter><span id="energy"></span></div>
+</section>
+<div id="worldMap" hidden><canvas id="map" width="340" height="240" title="지도를 눌러 해당 위치로 이동"></canvas><small>사육장 전경 <span>면적 100×</span></small></div>
+<div id="views" hidden><button id="overview" title="전체 보기 (0)">전체</button><button id="story" title="자동 관찰 (A)">자동</button><button id="queen" title="여왕 추적 (Q)">여왕</button><button id="nest" title="둥지 보기 (B)">육아실</button><button id="network" title="군락 보기 (G)">군락</button></div>
+<div id="tag" hidden><b id="worker"></b><span id="activity"></span></div>
+<p id="caption" aria-live="polite"></p>
+<aside class="glass stats" id="report" hidden>
+<div class="line"><h2>관찰 기록</h2><button id="closeStats" title="기록 닫기" data-icon="x"></button></div>
+<div class="desc" id="identity"></div><dl id="readings"></dl><p id="balance"></p>
+<button id="pile" hidden>굴 입구와 젤 더미 보기</button>
+<button id="review">굴이 자란 순서 보기</button>
+</aside>
+<button id="observe" data-icon="eye" title="조작부 숨기기 (H)"><span>감상 모드</span></button>
+<nav id="dock" class="glass" aria-label="관찰 도구">
+<button id="pause" data-icon="pause" title="일시 정지 (Space)"></button>
+<button id="speed" title="속도 변경 (T)">1×</button><div class="sep"></div>
+<button id="minus" title="축소 (-)" data-icon="minus"></button><span id="zoom">1.0×</span><button id="plus" title="확대 (+)" data-icon="plus"></button>
+<div class="sep"></div>
+<button id="follow" title="다음 개미 추적 (N)" data-icon="follow"><span class="label">개미 추적</span></button>
+<button id="home" title="전체 보기 (0)" data-icon="home"></button>
+<button id="light" title="조명 전환 (L)" data-icon="sun"></button>
+</nav>
+<button id="help" data-icon="help" title="사용법"><span>사용법</span></button>
+</div>
+<dialog id="menu" class="glass">
+<div class="line"><h1>사육장 설정</h1><button title="닫기" data-close data-icon="x"></button></div>
+<section class="block"><h2>이어서 관찰</h2>
+<p id="autosave" class="desc"></p>
+<div class="row" hidden><button id="switchSaved" hidden>이전 군체 이어보기</button></div>
+<div class="row" hidden><button id="otherSaved" hidden>이전 군체 이어보기</button></div>
+<div class="row"><button id="save" data-icon="save">파일 저장</button><button id="load" data-icon="load">불러오기</button></div>
+<input id="file" type="file" accept=".json" hidden>
+<div class="row"><button id="eco" aria-pressed="false">절전 모드 끔</button><button id="snapshot">사진 저장</button></div>
+<div class="row"><button id="sound" aria-pressed="false">효과음 끔</button><button id="lid">뚜껑 열기</button></div>
+<div id="guideOptions" hidden>
+<div class="row"><button id="smart" aria-pressed="false">자동 배속 끔</button><button id="subtitles" aria-pressed="true">행동 자막 켬</button></div>
+<p class="desc">자동 배속을 켜면 주요 장면을 가까이 보고 기다리는 시간은 빠르게 넘겨요. 배속 숫자를 누르면 1배속으로 돌아와요.</p>
+</div>
+</section>
+<section class="block"><h2>새 사육장</h2>
+<p class="desc">원래 크기 여왕, 대형 여왕, 일개미 기록을 따로 보관합니다. 새로 시작하면 선택한 모드의 기록이 바뀝니다.</p>
+<div class="row"><select id="size" aria-label="시작 유형"><option value="compact">여왕 군락 · 원래 크기</option><option value="queen">여왕 군락 · 100배</option><option value="30">일개미 30마리</option><option value="12">일개미 12마리</option><option value="1">일개미 1마리</option></select>
+<select id="age" aria-label="시작 시점"><option value="0">처음부터</option><option value="95">95초 경과</option></select></div>
+<div class="row"><button id="reset" class="primary">새 사육장 만들기</button></div>
+</section>
+</dialog>
+<dialog id="manual" class="glass">
+<div class="line"><h1>관찰 가이드</h1><button title="닫기" data-close data-icon="x"></button></div>
+<section class="block touchGuide"><h2>가만히 지켜보세요</h2><p class="desc">자동을 누르면 여왕과 육아실을 가까이 보여 주고, 일꾼이 늘면 굴 전체를 보여 줍니다. 화면 아래의 배속 숫자를 누르면 시간이 빨라져요.</p></section>
+<section class="block touchGuide"><h2>손끝으로 둘러보기</h2><p class="desc">개미를 터치하면 따라갑니다. 손가락 하나로 돌리고 두 손가락을 벌려 확대하세요. 눈 모양을 누르면 버튼이 사라지고, 화면을 터치하면 다시 나타납니다.</p></section>
+<section class="block keyGuide"><h2>개미에게 가까이</h2><p class="desc">개미를 클릭해 따라가거나 <kbd>N</kbd>으로 다음 개미를 선택합니다. <kbd>0</kbd>은 전체 보기, <kbd>H</kbd>는 조작부 숨기기입니다. 빈 곳을 누르면 추적이 풀립니다.</p></section>
+<section class="block keyGuide"><h2>시점과 시간</h2><p class="desc">드래그로 회전하고 휠이나 두 손가락으로 확대합니다. 우클릭 드래그 또는 Shift와 드래그로 이동합니다. <kbd>Space</kbd> 일시 정지 · <kbd>T</kbd> 배속 · <kbd>L</kbd> 조명 · <kbd>F</kbd> 전체 화면</p></section>
+<section class="block keyGuide"><h2>여왕에서 군락까지</h2><p class="desc">여왕이 굴을 파고 산란하면 알이 애벌레와 번데기를 거쳐 일꾼이 됩니다. 관찰용으로 시간을 압축했습니다. <kbd>A</kbd> 자동 관찰 · <kbd>Q</kbd> 여왕 · <kbd>B</kbd> 육아실 · <kbd>G</kbd> 군락입니다. 100배 사육장은 정면 면적 기준입니다.</p></section>
+<section class="block"><h2>원래 크기 사육장</h2><p class="desc">여왕 한 마리가 둥지를 완성하면 스스로 알을 낳습니다. 기본 속도에서 약 90초 뒤 첫 일꾼이 태어납니다. 일꾼이 굴을 넓히고 먹이를 가져오면서 여왕을 포함한 최대 30마리의 군락으로 자랍니다.</p></section>
+<section class="block keyGuide"><h2>가까이에서 관찰하기</h2><p class="desc"><kbd>C</kbd>로 뚜껑을 열어 내려다보세요. <kbd>K</kbd>를 누른 다음 유리를 한 번 두드리면 근처 개미가 잠시 멈춥니다. 설정에서 굴착과 보행 효과음을 켤 수 있습니다.</p></section>
+</dialog>
+<section id="history" class="glass" hidden>
+<div class="line"><h2>굴착 순서</h2><span id="index"></span><button id="replayPause">멈춤</button><button id="return">돌아가기</button></div>
+<input id="scrub" aria-label="굴착 순서" type="range" min="0" value="0" step="1">
+<p class="desc">굴 모양만 재생합니다. 현재 군체는 잠시 멈춰 있습니다.</p></section>
+<div id="ring"></div><div id="notice" role="status"></div>
+<div id="problem" role="alert" hidden></div>
+<script>"use strict";
+// src/habitat/dimensions.mjs
+const __antModule2=(()=>{
+// Interior dimensions in millimetres, project design values, not a product survey.
+// Origin: front-left bottom, x right, y away, z up. One mm³ per material voxel.
+const HABITAT = Object.freeze({ width: 170, depth: 30, height: 120, gelHeight: 106 });
+
+// A reference for sizing and lighting tests. The simulation owns its actual seed holes.
+const HABITAT_REFERENCE = Object.freeze({
+  outer: Object.freeze({ width: 175, depth: 35, height: 135 }),
+  inner: HABITAT,
+  light: Object.freeze({ day: 'ambient', night: 'base-led' }),
+  holes: Object.freeze([
+    { x: 28, y: 13, radius: 3.6, depth: 25.4 },
+    { x: 66, y: 18, radius: 3.6, depth: 12.7 },
+    { x: 104, y: 12, radius: 3.6, depth: 25.4 },
+    { x: 142, y: 17, radius: 3.6, depth: 12.7 },
+  ].map(Object.freeze)),
+});
+
+function validateHabitat({ inner, outer, holes }) {
+  for (const key of ['width', 'depth', 'height']) {
+    if (!Number.isFinite(inner[key]) || inner[key] <= 0 ||
+        !Number.isFinite(outer[key]) || outer[key] <= inner[key]) {
+      throw new RangeError('Require a positive case thickness on ' + key);
+    }
+  }
+  const { width, depth, height, gelHeight } = inner;
+  if (!Number.isFinite(gelHeight) || gelHeight <= 0 || gelHeight >= height) {
+    throw new RangeError('Gel must leave headroom');
+  }
+  if (!Array.isArray(holes)) throw new TypeError('Expected an array of starter holes');
+  for (const hole of holes) {
+    const { x, y, radius: r, depth: d } = hole;
+    if (![x, y, r, d].every(Number.isFinite) || r <= 0 || d <= 0 ||
+        x - r <= 0 || x + r >= width || y - r <= 0 || y + r >= depth || d >= gelHeight) {
+      throw new RangeError('Starter hole must clear the sides and bottom');
+    }
+  }
+  return true;
+}
+
+return {HABITAT,HABITAT_REFERENCE,validateHabitat};
+})();
+// src/excavation/gel.mjs
+const __antModule3=(()=>{
+
+const { HABITAT } = __antModule2;
+
+const { width, depth, gelHeight } = HABITAT;
+const layer = width * depth;
+const total = layer * gelHeight;
+
+// A zero-filled array represents fresh gel. A bit of material can leave only once.
+// Save ordered cuts and rebuild this derived volume rather than serializing raw voxels.
+function createGel() {
+  return { voxels: new Uint8Array(total), total, removed: 0, dirty: null };
+}
+
+function validateCut({ x, y, z, r }) {
+  if (![x, y, z, r].every(Number.isFinite) || r <= 0 ||
+      !Number.isFinite(r * r)) throw new RangeError('Expected a finite sphere with positive radius');
+}
+
+// Only visit voxel centres in the sphere's clipped box. Dirty bounds are inclusive,
+// and refer to newly emptied voxels from this call, not the whole sphere.
+function cutGel(gel, sphere) {
+  validateCut(sphere);
+  const { x, y, z, r } = sphere;
+  const xa = Math.max(0, Math.ceil(x - r - 0.5));
+  const xb = Math.min(width - 1, Math.floor(x + r - 0.5));
+  const ya = Math.max(0, Math.ceil(y - r - 0.5));
+  const yb = Math.min(depth - 1, Math.floor(y + r - 0.5));
+  const za = Math.max(0, Math.ceil(z - r - 0.5));
+  const zb = Math.min(gelHeight - 1, Math.floor(z + r - 0.5));
+  let x0 = width, y0 = depth, z0 = gelHeight, x1 = -1, y1 = -1, z1 = -1;
+  let count = 0;
+  for (let k = za; k <= zb; k++) {
+    const slice = r * r - (k + 0.5 - z) ** 2;
+    for (let j = ya; j <= yb; j++) {
+      const row = slice - (j + 0.5 - y) ** 2;
+      if (row < 0) continue;
+      const offset = k * layer + j * width;
+      for (let i = xa; i <= xb; i++) {
+        if (gel.voxels[offset + i] || (i + 0.5 - x) ** 2 > row) continue;
+        gel.voxels[offset + i] = 1;
+        count++;
+        x0 = Math.min(x0, i); x1 = Math.max(x1, i);
+        y0 = Math.min(y0, j); y1 = Math.max(y1, j);
+        z0 = Math.min(z0, k); z1 = Math.max(z1, k);
+      }
+    }
+  }
+  gel.removed += count;
+  gel.dirty = count ? { min: [x0, y0, z0], max: [x1, y1, z1] } : null;
+  return count;
+}
+
+return {createGel,validateCut,cutGel};
+})();
+// src/intelligence/forage.mjs
+const __antModule4=(()=>{
+// Local decisions only. Angles, probabilities and speeds are tunable model assumptions.
+function workIntent({ load, jawContact, atSurface, clear, canDrop }) {
+  if (!clear) return 'wait';
+  if (load) return atSurface ? (canDrop ? 'drop' : 'wait') : 'carry';
+  return jawContact ? 'dig' : 'explore';
+}
+
+// Prefer an unoccupied branch. A short-lived trail helps returning workers guide others.
+function chooseBranch(children, traffic, tick, random) {
+  const weight = children.map((node, i) =>
+    (1 + 0.6 * Math.exp((node.lastVisit - tick) / 900)) / (1 + traffic[i] * 2));
+  return random * (weight[0] + weight[1]) < weight[0] ? 0 : 1;
+}
+
+// Keep one body length free along a shared inbound lane. The route tree
+// orders workers toward the digging face, and equal arrivals use stable IDs.
+// Outbound traffic on the other side must never wait for an inbound worker.
+function shouldQueue(a, peers, nodes, distance) {
+  const target=nodes[a.target];
+  for(const b of peers){
+    if(b===a || b.home!==a.home || b.load || b.retreat)continue;
+    const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;
+    if(dx*dx+dy*dy+dz*dz>4.6**2)continue;
+    if(a.target===b.target){
+      const d2=(b.x-target.x)**2+(b.y-target.y+.84)**2+(b.z-target.z)**2;
+      const gap=d2-distance*distance;
+      if(b.action==='dig'||gap< -1e-7||(Math.abs(gap)<=1e-7&&b.id<a.id))return true;
+    }else{
+      const parent=nodes[b.target].parent;
+      if(parent===a.target||nodes[parent]?.parent===a.target)return true;
+    }
+  }
+  return false;
+}
+
+// Continue a slightly meandering heading. A fork diverges from the first child.
+// Return several candidates so touching another chamber need not stop the colony.
+function probeHeadings(node, child, limits, rand) {
+  const { width, depth, gelHeight } = limits;
+  const bend = child ? 0 : node.bend * 0.82 + 0.13 * (rand() - 0.5);
+  let angle = node.angle + bend + 0.2 * (rand() - 0.5);
+  if (child) angle = child.angle + (child.angle > 0 ? -1 : 1) * (0.95 + rand() * 0.32);
+  else if (node.z > 21) angle *= 0.965;
+  if (node.z < 20 && Math.cos(angle) > 0) angle += (angle < 0 ? -1 : 1) * 0.27;
+  if (node.x < 15 && angle < 0) angle += 0.26;
+  if (node.x > width - 15 && angle > 0) angle -= 0.26;
+  const dy = Math.max(-0.47, Math.min(0.47,
+    node.pitch * 0.87 + 0.36 * (rand() - 0.5) + (depth/2 - node.y) * 0.004));
+  const distance = 2.1 + rand() * 0.55;
+  const proposals = [];
+  for (const offset of [0, -0.32, 0.32, -0.77, 0.77, -1.18, 1.18, -1.7, 1.7]) {
+    const a = angle + offset;
+    const pitch = Math.max((4.5 - node.y) / distance, Math.min((depth - 4.5 - node.y) / distance, dy));
+    const h = Math.sqrt(1 - pitch * pitch);
+    const dir = [h * Math.sin(a), pitch, -h * Math.cos(a)];
+    const x = node.x + dir[0] * distance;
+    const y = node.y + dir[1] * distance;
+    const z = node.z + dir[2] * distance;
+    if (x >= 5 && x <= width - 5 && z >= 5 && z < gelHeight - 6) {
+      proposals.push({ x, y, z, dir, angle: Math.atan2(Math.sin(a), Math.cos(a)), bend, pitch });
+    }
+  }
+  return proposals;
+}
+
+return {workIntent,chooseBranch,shouldQueue,probeHeadings};
+})();
+// src/core/world.mjs
+const __antModule1=(()=>{
+
+const { HABITAT, HABITAT_REFERENCE } = __antModule2;
+
+const { createGel, cutGel } = __antModule3;
+
+const { workIntent, chooseBranch, probeHeadings, shouldQueue } = __antModule4;
+
+const { width, depth, gelHeight } = HABITAT;
+const surface = gelHeight + 1.1;
+// Limit the active gallery mesh in the offline preview. After reaching this
+// budget finish deliveries, then continue normal excursions without new cuts.
+const CUT_LIMIT = 1200;
+const TAP_RADIUS = 42, MAX_FREEZE = 83;
+const isNat = n => Number.isSafeInteger(n) && n >= 0;
+function requireValid(ok) {
+  if (!ok) throw new RangeError('Invalid ANTWORKS world data');
+}
+
+function random(w) {
+  w.rng = (Math.imul(1664525, w.rng) + 1013904223) >>> 0;
+  return w.rng / 4294967296;
+}
+
+function linkCut(w, parent, sphere, amount, fork) {
+  const id = w.cuts.length;
+  const node = { ...sphere, parent, amount, children: [], lastVisit: w.tick, fork, spent:false };
+  w.cuts.push(node);
+  if (parent >= 0) w.cuts[parent].children.push(id);
+  return id;
+}
+
+function starters(w) {
+  HABITAT_REFERENCE.holes.forEach(({x, y, depth: length, radius: r}, i) => {
+    const n = Math.ceil((length - r) / 2.3);
+    w.roots.push(w.cuts.length);
+    let parent = -1;
+    const angle = (i % 2 ? -1 : 1) * (0.27 + random(w) * 0.33);
+    for (let j = 0; j <= n; j++) {
+      const z = gelHeight - j * (length - r) / n;
+      const sphere = { x, y, z, r, angle, pitch: 0, bend: 0 };
+      cutGel(w.gel, sphere);
+      parent = linkCut(w, parent, sphere, 0, false);
+    }
+  });
+  w.initial = w.gel.removed;
+  w.starterCount = w.cuts.length;
+}
+
+function createWorld({seed = 731, count = 30} = {}) {
+  requireValid(isNat(seed) && seed <= 0xffffffff && isNat(count) && count > 0 && count <= 30);
+  const w = { version: 1, seed, rng: seed, tick: 0, roots: [], cuts: [], ants: [], pellets: [], gel: createGel() };
+  starters(w);
+  for (let i = 0; i < count; i++) {
+    const home = w.roots[i % w.roots.length];
+    const mouth = w.cuts[home];
+    const startAngle = 2.4 * Math.floor(i / 4) + random(w) * 0.54;
+    const radius = 6 + random(w) * 6;
+    const a = { id: i + 1, home, target: home, x: mouth.x + radius*Math.cos(startAngle),
+      y: mouth.y + radius*Math.sin(startAngle), z: surface,
+      dir: [-Math.cos(startAngle), -Math.sin(startAngle), 0], distance: 0,
+      speed: 10 + 6*random(w), load: 0, source: -1, action: 'explore', until: 0, goal: null, retreat:false };
+    if (i < 4) {
+      while (w.cuts[a.target].children.length) a.target = w.cuts[a.target].children[0];
+      Object.assign(a, { x:mouth.x, y:mouth.y, z:w.cuts[a.target].z + 0.5, dir:[0, 0, -1] });
+    } else if (i >= 12) {
+      a.action = 'rest';
+      a.until = 10 + Math.floor(random(w) * 370);
+    }
+    w.ants.push(a);
+  }
+  return w;
+}
+
+// Stable winner per digging face. Both same-tick conflicts and stale attempts
+// (another worker reached this face earlier) leave the losing ant empty-handed.
+function arbitrateDig(requests) {
+  const taken = new Set();
+  return [...requests].sort((a,b) => a.id-b.id).map(request => {
+    const rejected = taken.has(request.target);
+    taken.add(request.target);
+    return { request, reason: rejected ? 'claimed' : null };
+  });
+}
+
+function candidate(w, node) {
+  const child = w.cuts[node.children[0]];
+  const options = probeHeadings(node, child, HABITAT, () => random(w));
+  for (const p of options) {
+    if (child && Math.hypot(p.x-child.x,p.y-child.y,p.z-child.z) < 1.8) continue;
+    const x = Math.floor(node.x + p.dir[0]*4.4);
+    const y = Math.floor(node.y + p.dir[1]*4.4);
+    const z = Math.floor(node.z + p.dir[2]*4.4);
+    if (w.gel.voxels[x + width*(y + depth*z)]) continue;
+    return { ...p, r: 3.4 + 0.32*random(w), before: node.children.length };
+  }
+  return null;
+}
+
+function atFace(w,a,node) {
+  node.lastVisit = w.tick;
+  const exploring = w.cuts.length < CUT_LIMIT && !w.cuts[a.home].spent;
+  const routes = exploring ? node.children.filter(id => !w.cuts[id].spent) : node.children;
+  if (exploring && !node.spent && node.parent >= 0 &&
+      (!node.children.length || (node.children.length === 1 && (node.fork || !routes.length)))) {
+    const p = candidate(w,node);
+    if (p && workIntent({load:a.load, jawContact:true,clear:true}) === 'dig') {
+      a.action = 'dig';
+      a.goal = p;
+      a.until = w.tick + 38 + Math.floor(52*random(w));
+      return;
+    }
+    node.fork = false;
+  }
+  if (routes.length === 2) {
+    const traffic = routes.map(id => w.ants.filter(other => other.target === id).length);
+    a.target = routes[chooseBranch(routes.map(id => w.cuts[id]), traffic, w.tick, random(w))];
+  } else if (routes.length) {
+    a.target = routes[0];
+  } else {
+    // Propagate dead ends up the tree instead of re-entering one forever.
+    if (exploring) node.spent = true;
+    if (node.parent >= 0) a.target = node.parent;
+    a.retreat = !exploring;
+    a.action = 'rest';
+    a.until = w.tick + (exploring ? 27 : 180 + Math.floor(420*random(w)));
+  }
+}
+
+function finishDig(w, a, reason) {
+  const face = w.cuts[a.target];
+  const { dir, before, ...sphere } = a.goal;
+  a.goal = null;
+  if (reason || before !== face.children.length || w.cuts.length >= CUT_LIMIT || face.spent) {
+    a.action = 'explore';
+    return;
+  }
+  const amount = cutGel(w.gel,sphere);
+  if (!amount) {
+    a.action = 'explore';
+    return;
+  }
+  if (before) face.fork = false;
+  const fork = random(w) < 0.068 && sphere.z > 14;
+  a.source = linkCut(w,a.target,sphere,amount,fork);
+  a.load = amount;
+  a.action = 'carry';
+  a.target = face.parent;
+}
+
+// Try another spot if a pile is too high. Each item represents one aggregate cut.
+function unloadSite(w, a) {
+  const root = w.cuts[a.home];
+  let best = null;
+  for (let tries = 0; tries < 16; tries++) {
+    const angle = random(w)*Math.PI*2;
+    const length = 9 + random(w)*10;
+    const dx = Math.cos(angle), dy = Math.sin(angle);
+    const x = root.x + dx*length, y = root.y + dy*length;
+    if (x < 3 || x > width-3 || y < 3 || y > depth-3) continue;
+    const close = p => (p.x-x)**2+(p.y-y)**2 < 2.15;
+    if (w.ants.some(other=>other.goal?.site && close(other.goal.site))) continue;
+    let z = gelHeight + 0.65;
+    for (const p of w.pellets) if (close(p)) z = Math.max(z,p.z+1.1);
+    if (z < gelHeight+8 && (!best || z < best.site.z)) {
+      best = {x:x-dx*3.788,y:y-dy*3.788,z:surface,site:{x,y,z}};
+      if (z === gelHeight + 0.65) break;
+    }
+  }
+  return best;
+}
+
+// Rotate in place for sharp reversals instead of flipping the rig in a single frame.
+function turnToward(dir, x, y, z) {
+  const dot = dir[0]*x + dir[1]*y + dir[2]*z;
+  const turn = 0.24;
+  if (dot >= Math.cos(turn)) {
+    dir[0]=x; dir[1]=y; dir[2]=z;
+    return true;
+  }
+  let tx=x-dir[0]*dot, ty=y-dir[1]*dot, tz=z-dir[2]*dot;
+  if (dot < -0.999999) {
+    if (Math.abs(dir[2]) > 0.8) { tx=dir[2]; ty=0; tz=-dir[0]; }
+    else { tx=-dir[1]; ty=dir[0]; tz=0; }
+  }
+  const scale = Math.sin(turn) / Math.hypot(tx,ty,tz);
+  const c = Math.cos(turn);
+  dir[0]=dir[0]*c+tx*scale;
+  dir[1]=dir[1]*c+ty*scale;
+  dir[2]=dir[2]*c+tz*scale;
+  return dot>0.6;
+}
+
+// A tap acts on the nearby column through the glass; the effect fades with depth.
+// Overlapping taps refresh the interruption rather than stacking it indefinitely.
+function tapGlass(w, x, z) {
+  requireValid(Number.isFinite(x) && Number.isFinite(z) && x>=0 && x<=width && z>=0 && z<=HABITAT.height);
+  let count = 0;
+  for (const a of w.ants) {
+    const d = Math.hypot(x-a.x, a.y*0.6, z-a.z);
+    if (d >= TAP_RADIUS) continue;
+    const freeze = 20 + Math.round((MAX_FREEZE - 20)*(1 - d/TAP_RADIUS));
+    const old = Math.max(w.tick, a.startledUntil ?? 0);
+    a.startledUntil = Math.max(old, w.tick+freeze);
+    if (a.until > w.tick) a.until += a.startledUntil-old;
+    count++;
+  }
+  return count;
+}
+
+function processAnt(w, a, requests) {
+  if (a.startledUntil !== undefined && w.tick <= a.startledUntil) return;
+  if (a.action === 'dig') {
+    turnToward(a.dir, ...a.goal.dir);
+    if (w.tick >= a.until) requests.push(a);
+    return;
+  }
+  if (a.action === 'drop') {
+    if (w.tick < a.until) return;
+    w.pellets.push({ ...a.goal.site, amount:a.load, source:a.source });
+    a.load = 0;
+    a.source = -1;
+    a.goal = null;
+    a.action = 'rest';
+    a.until = w.tick + Math.floor(30 + 155 * random(w));
+    return;
+  }
+  if (a.action === 'rest') {
+    if (w.tick < a.until) return;
+    a.action = 'explore';
+  }
+  const node = w.cuts[a.target];
+  const destination = a.goal || node;
+  const above = a.target === a.home;
+  const dx = destination.x - a.x;
+  // Offset opposite traffic slightly into separate lanes inside a shaft.
+  const dy = destination.y - a.y + (above ? 0 : (a.load ? 0.84 : -0.84));
+  const dz = (above ? surface : destination.z) - a.z;
+  const d = Math.sqrt(dx*dx+dy*dy+dz*dz);
+  if (!above && !a.retreat && !a.load && w.cuts.length<CUT_LIMIT &&
+      shouldQueue(a,w.ants,w.cuts,d)) {
+    a.action='rest';
+    a.until=w.tick+8;
+    return;
+  }
+  const stride = a.speed * (a.load ? 0.84 : 1) / 60;
+  if (d > 1e-8) {
+    if (!turnToward(a.dir,dx/d,dy/d,dz/d)) return;
+    const amount = Math.min(stride, d);
+    a.x += dx/d*amount; a.y += dy/d*amount; a.z += dz/d*amount;
+    a.distance += amount;
+    if (d > stride) return;
+  }
+  if (a.retreat) {
+    if (!above) a.target = node.parent;
+    else {
+      a.retreat = false;
+      a.action = 'rest';
+      a.until = w.tick + 90 + Math.floor(250*random(w));
+    }
+  } else if (!a.load) {
+    atFace(w,a,node);
+  } else if (!above) {
+    a.target = node.parent;
+  } else if (!a.goal) {
+    a.goal = unloadSite(w,a);
+  } else {
+    a.action = workIntent({load:a.load,atSurface:true,clear:true,canDrop:true});
+    a.until = w.tick+22;
+  }
+}
+
+function tickWorld(w,ticks=1) {
+  requireValid(isNat(ticks) && Number.isSafeInteger(w.tick+ticks));
+  const requests = [];
+  for (let i=0; i<ticks; i++) {
+    w.tick++;
+    requests.length = 0;
+    for (const ant of w.ants) processAnt(w,ant,requests);
+    if (requests.length) {
+      for (const {request,reason} of arbitrateDig(requests)) finishDig(w,request,reason);
+    }
+  }
+  return w;
+}
+
+function inspectWorld(w) {
+  return { removed:w.gel.removed-w.initial, carried:w.ants.reduce((n,a)=>n+a.load,0),
+    deposited:w.pellets.reduce((n,p)=>n+p.amount,0) };
+}
+
+function serializeWorld(w) {
+  const {gel, ...state} = w;
+  return JSON.stringify(state);
+}
+
+function validPoint(p) {
+  return p && [p.x,p.y,p.z].every(Number.isFinite) && p.x >= 0 && p.x <= width &&
+    p.y >= 0 && p.y <= depth && p.z >= 0 && p.z <= HABITAT.height;
+}
+
+function validDir(d) {
+  return Array.isArray(d) && d.length === 3 && d.every(Number.isFinite) &&
+    Math.abs(Math.hypot(...d)-1) < 1e-6;
+}
+
+function validSphere(p) {
+  return validPoint(p) && p.z <= gelHeight && p.r >= 3.4 && p.r <= 4 &&
+    [p.angle,p.pitch,p.bend,p.r].every(Number.isFinite) &&
+    Math.abs(p.pitch)<=0.5 && Math.abs(p.bend)<1 && Math.abs(p.angle)<=Math.PI;
+}
+
+function connected(p, parent) {
+  if (!parent) return false;
+  const d = Math.hypot(p.x-parent.x, p.y-parent.y, p.z-parent.z);
+  return d>=2.09 && d<2.66 && p.x>=5 && p.x<=width-5 &&
+    p.y>=4.49 && p.y<=depth-4.49 && p.z>=5 && p.z<gelHeight-6;
+}
+
+function validDeposit(p) {
+  return validPoint(p) && p.z >= gelHeight && p.z < gelHeight+8;
+}
+
+// Recompute all claimed amounts, never trust a raw voxel buffer or ledger from disk.
+function restoreWorld(str) {
+  requireValid(typeof str === 'string' && str.length <= 16000000);
+  const w = JSON.parse(str);
+  // Reject clocks too close to integer overflow to advance a loaded world.
+  requireValid(w && w.version === 1 && isNat(w.tick) && w.tick <= 2**48 && isNat(w.rng) && w.rng <= 0xffffffff);
+  requireValid(isNat(w.seed) && Array.isArray(w.ants) && Array.isArray(w.cuts) && w.cuts.length <= CUT_LIMIT &&
+    Array.isArray(w.pellets) && w.pellets.length <= w.cuts.length);
+  const start = createWorld({seed:w.seed,count:w.ants.length});
+  requireValid(start.initial === w.initial && start.starterCount === w.starterCount &&
+    JSON.stringify(w.roots) === JSON.stringify(start.roots) && w.cuts.length >= w.starterCount);
+  w.gel = createGel();
+  const inbound = new Set();
+  const roots = [];
+  w.cuts.forEach((node,i)=>{
+    requireValid(validSphere(node) &&
+      isNat(node.lastVisit) && node.lastVisit <= w.tick && typeof node.fork === 'boolean' && typeof node.spent==='boolean' &&
+      Array.isArray(node.children) && node.children.length <= 2);
+    for (const c of node.children) {
+      requireValid(isNat(c) && c>i && w.cuts[c]?.parent === i && !inbound.has(c));
+      inbound.add(c);
+    }
+    const amount = cutGel(w.gel,node);
+    if (i<w.starterCount) {
+      const orig = start.cuts[i];
+      requireValid(['x','y','z','r','parent','amount'].every(k=>node[k]===orig[k]));
+    } else {
+      const parent = w.cuts[node.parent];
+      requireValid(inbound.has(i) && node.amount === amount && amount>0 && connected(node,parent));
+    }
+    requireValid(w.roots.includes(i) || inbound.has(i));
+    roots[i] = node.parent < 0 ? i : roots[node.parent];
+  });
+  const owned = new Set();
+  function claim(source,amount) {
+    requireValid(isNat(amount) && amount>0 && isNat(source) && source>=w.starterCount &&
+      source<w.cuts.length && w.cuts[source].amount === amount && !owned.has(source));
+    owned.add(source);
+  }
+  w.ants.forEach((a,i)=>{
+    requireValid(validPoint(a) && validDir(a.dir) && a.id === i+1 && a.home === start.ants[i].home &&
+      a.speed === start.ants[i].speed && isNat(a.target) && roots[a.target]===a.home &&
+      typeof a.retreat === 'boolean' && (!a.retreat || ['explore','rest'].includes(a.action)) &&
+      Number.isFinite(a.distance) && a.distance >= 0 && isNat(a.until) && isNat(a.load) &&
+      ['explore','carry','drop','dig','rest'].includes(a.action));
+    requireValid((a.load>0) === (a.action==='carry'||a.action==='drop'));
+    requireValid(a.startledUntil === undefined ||
+      (isNat(a.startledUntil) && a.startledUntil <= w.tick+MAX_FREEZE));
+    const clock = Math.max(w.tick,a.startledUntil ?? 0);
+    const pending = a.until-clock;
+    if (a.action==='rest') requireValid(pending>=1 && pending<=600);
+    else if (a.action==='drop') requireValid(pending>=1 && pending<=22);
+    else if (a.action!=='dig') requireValid(a.until<=w.tick);
+    if (a.load) {
+      requireValid(roots[a.source]===a.home);
+      claim(a.source,a.load);
+    }
+    else requireValid(a.source===-1);
+    if (a.action==='dig') {
+      const parent = w.cuts[a.target];
+      requireValid(validSphere(a.goal) && validDir(a.goal.dir) && connected(a.goal,parent) &&
+        [0,1].includes(a.goal.before) && a.goal.before<=parent.children.length && parent.parent>=0 &&
+        Math.hypot(a.x-parent.x,a.y-parent.y,a.z-parent.z)<1.1 &&
+        pending>=1 && pending<=90);
+    } else if (a.goal || a.action==='drop') {
+      requireValid(a.load && a.target===a.home && validPoint(a.goal) && a.goal.z===surface &&
+        validDeposit(a.goal.site) &&
+        Math.abs(Math.hypot(a.goal.x-a.goal.site.x,a.goal.y-a.goal.site.y)-3.788)<1e-6);
+    } else requireValid(a.goal===null);
+  });
+  w.pellets.forEach(p=>{requireValid(validDeposit(p));claim(p.source,p.amount);});
+  requireValid(owned.size + w.starterCount === w.cuts.length);
+  return w;
+}
+
+return {CUT_LIMIT,createWorld,arbitrateDig,tapGlass,tickWorld,inspectWorld,serializeWorld,restoreWorld};
+})();
+// src/experience/camera.mjs
+const __antModule5=(()=>{
+// Look down +Y with Z up. Focus by changing the field of view, never the colony.
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+function newCamera(large=false){
+  const factor=large?10:1;
+  return {target:[85*factor,15,56*factor],yaw:large?.095:.19,pitch:large?.09:.16,zoom:1,follow:null,factor};
+}
+function frame(cam,w,h) {
+  const {yaw,pitch,target,zoom}=cam;
+  const s=Math.sin(yaw), c=Math.cos(yaw), a=Math.sin(pitch), b=Math.cos(pitch);
+  const right=[c,s,0],up=[-s*a,c*a,b],forward=[-s*b,c*b,-a];
+  const factor=cam.factor||1;
+  const eye=target.map((v,i)=>v-385*factor*forward[i]);
+  // Keep all eight corners clear of the controls when orbiting the default view.
+  let fit=Math.min(w/213,h/197);
+  for(const x of [-90,90])for(const y of [-20,20])for(const z of [-68,68]){
+    const depth=(385+x*forward[0]+y*forward[1]+z*forward[2])/385;
+    const vertical=x*up[0]+y*up[1]+z*up[2];
+    fit=Math.min(fit,w*.47*depth/Math.abs(x*c+y*s),h*(vertical<0?.378:.395)*depth/Math.abs(vertical));
+  }
+  const scale=fit*zoom/factor;
+  const focal=scale*385*factor;
+  return {eye,right,up,forward,focal,w,h,scale,factor};
+}
+function glassPoint(f,x,y){
+  const dir=f.forward.map((v,i)=>v*f.focal+(x-f.w/2)*f.right[i]+(f.h/2-y)*f.up[i]);
+  const limits=[170*f.factor,30,120*f.factor];
+  let near=0,far=Infinity;
+  for(let i=0;i<3;i++){
+    const origin=f.eye[i],d=dir[i];
+    if(Math.abs(d)<1e-9){
+      if(origin<0||origin>limits[i])return null;
+      continue;
+    }
+    const a=-origin/d,b=(limits[i]-origin)/d;
+    near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));
+  }
+  return near<=far?f.eye.map((v,i)=>clamp(v+near*dir[i],0,limits[i])):null;
+}
+function project(f,point){
+  const dx=point.x-f.eye[0],dy=point.y-f.eye[1],dz=point.z-f.eye[2];
+  const dot=v=>dx*v[0]+dy*v[1]+dz*v[2];
+  const z=dot(f.forward),scale=f.focal/z;
+  return {x:f.w/2+scale*dot(f.right),y:f.h/2-scale*dot(f.up),scale,z};
+}
+function track(cam,ants){
+  if(cam.follow===null) return;
+  const a=ants.find(a=>a.id===cam.follow);
+  if(a) cam.target=[a.x,a.y,a.z];
+  else Object.assign(cam,newCamera(cam.factor===10));
+}
+function pan(cam,f,dx,dy){
+  cam.follow=null;
+  cam.target=cam.target.map((v,i)=>clamp(v+(dy*f.up[i]-dx*f.right[i])/f.scale,[-4,-25,-15][i],[174*f.factor,55,133*f.factor][i]));
+}
+function focusAt(cam,w,h,x,y,zoom){
+  const f=frame(cam,w,h);
+  cam.zoom=clamp(zoom,0.72,22*f.factor);
+  if(cam.follow===null){
+    const m=1-f.scale/frame(cam,w,h).scale;
+    pan(cam,f,(w/2-x)*m,(h/2-y)*m);
+  }
+}
+
+return {clamp,newCamera,frame,glassPoint,project,track,pan,focusAt};
+})();
+// src/habitat/shaders.mjs
+const __antModule7=(()=>{
+// All distances in millimetres. Analytic transparent tank with two compositing passes.
+const common = `#version 300 es
+precision highp float;
+precision highp int;
+uniform vec3 eye,forward,right,up;
+uniform vec2 resolution;
+uniform float focal, daylight, factor;
+uniform vec3 chamber;
+uniform int lidOpen;
+uniform int pileCount;
+uniform vec3 workers[30];
+uniform int workerCount;
+float occlusion(vec3 p){
+  float m=0.;
+  for(int i=0;i<30;i++){
+    if(i>=workerCount)break;
+    vec3 d=p-workers[i];
+    m=max(m,1.-dot(d,d)/42.);
+  }
+  return .55*m*m;
+}
+// Softer contact shadows on the concave back of a tunnel. The queen has
+// a wider silhouette. Do not project through the whole depth of the gel.
+float galleryShade(vec3 p){
+  float shade=0.;
+  for(int i=0;i<30;i++){
+    if(i>=workerCount)break;
+    vec3 delta=p-workers[i];
+    float reach=i==0?20.:11.;
+    vec2 d=delta.xz-vec2(.075,-.12)*delta.y;
+    float w=(i==0?3.8:2.05)+.12*abs(delta.y);
+    float spot=max(0.,1.-dot(d,d)/(w*w));
+    shade=max(shade,spot*spot*(1.-smoothstep(reach*.62,reach,abs(delta.y))));
+  }
+  return .49*shade;
+}
+float sat(float x){return clamp(x,0.,1.);}
+float sq(float x){return x*x;}
+float hash(vec2 p){
+  vec3 u=fract(p.xyx*vec3(.1031,.1030,.0973));
+  u+=dot(u,u.yzx+33.33);
+  return fract((u.x+u.y)*u.z);
+}
+float noise(vec2 p) {
+  vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+             mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+float band(float x,float m,float w){return exp(-sq((x-m)/w));}
+// Analytic slope of the noise field. World-space coordinates keep glints
+// attached to the cut face even when the macro camera moves.
+vec2 gelSlope(vec2 p){
+  vec2 i=floor(p), f=fract(p), u=f*f*(3.-2.*f);
+  float a=hash(i), b=hash(i+vec2(1,0)), c=hash(i+vec2(0,1)), d=hash(i+1.);
+  return 6.*f*(1.-f)*vec2(mix(b-a,d-c,u.y),mix(c-a,d-b,u.x));
+}
+float pearl(vec2 uv,float seed){
+  vec2 cell=floor(uv);
+  float f=hash(cell+seed);
+  vec2 center=.18+.64*vec2(hash(cell+seed+3.),hash(cell+seed+13.3));
+  vec2 d=(fract(uv)-center)/(.014+.091*f*f);
+  float l=length(d);
+  vec2 glint=d+vec2(.35,-.48);
+  return smoothstep(.50,.79,f)*(.31*band(l,1.,.22)+
+      .82*exp(-dot(glint,glint)*10.)-.18*band(l,.57,.36));
+}
+vec4 projectPoint(vec3 p){
+  vec3 d=p-eye;
+  float z=dot(d,forward);
+  return vec4(vec2(dot(d,right),dot(d,up))*2.*focal/resolution, (z/(850.*factor)*2.-1.)*z,z);
+}
+vec3 sky(vec3 d){
+  float az=atan(d.x,d.y);
+  float v=d.z;
+  float haze=noise(vec2(az*6.,v*3.));
+  float glow=exp(-sq((az+.21)*4.)-sq((v-.09)*6.));
+  float blinds=.16*band(az,-.58,.08)+.23*band(az,-.46,.015)+.4*band(az,-.34,.02)+.16*band(az,-.13,.035)+.15*band(az,.45,.023);
+  float glow2=exp(-sq((az-.41)*5.8)-sq((v-.04)*5.));
+  vec3 col=mix(vec3(.026,.045,.075),vec3(.17,.23,.27),daylight);
+  col+=vec3(.11,.22,.29)*(glow*.81+blinds+haze*.29)*(.5+daylight*1.6);
+  col+=vec3(.95,.57,.29)*glow2*(.13+.35*daylight);
+  col+=vec3(.6,.82,.94)*daylight*(.13+.25*haze)*glow;
+  col+=vec3(.6,.78,.93)*band(az,-.36,.06)*band(v,-.09,.04)*.2;
+  return col;
+}
+vec2 box(vec3 ro,vec3 rd,vec3 mn,vec3 mx){
+  vec3 inv=mix(vec3(-1.),vec3(1.),step(vec3(0.),rd))/max(abs(rd),vec3(1e-7));
+  vec3 a=(mn-ro)*inv,b=(mx-ro)*inv;
+  vec3 n=min(a,b),f=max(a,b);
+  return vec2(max(n.x,max(n.y,n.z)),min(f.x,min(f.y,f.z)));
+}
+vec3 faceNormal(vec3 p,vec3 mn,vec3 mx){
+  vec3 v=p-(mn+mx)*.5;
+  vec3 d=abs(v)-(mx-mn)*.5;
+  return sign(v)*(d.x>d.y && d.x>d.z ? vec3(1,0,0) : d.y>d.z ? vec3(0,1,0) : vec3(0,0,1));
+}
+float sparkle(vec3 r){
+  return .72*band(r.x,-.34,.155)*band(r.z,.46,.21)+
+    .55*band(r.x,.77,.06)*band(r.z,.22,.38)+
+    .92*band(r.z,.67,.065)*band(r.x,.03,.8)+.52*band(r.x,-.81,.12)*band(r.z,.04,.27);
+}
+`;
+const screenVertex = `#version 300 es
+void main(){
+  vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
+  gl_Position=vec4(p,0.,1.);
+}`;
+
+const tankFragment = common+`
+out vec4 color;
+uniform int layer;
+const vec3 lo=vec3(-2.,-2.,0.);
+const vec3 led=vec3(.11,.79,1.);
+// Refraction shifts inclusions at different depths by different amounts.
+float dust(vec2 uv,vec2 dir){
+  float ppm=focal/(385.*factor);
+  if(ppm<=3.)return 0.;
+  return .44*smoothstep(3.,13.,ppm)*pearl((uv+dir*2.7)*.39,5.1)
+       + .48*smoothstep(8.,23.,ppm)*pearl((uv+dir*.9)*.73,6.2)
+       + .39*smoothstep(14.,34.,ppm)*pearl((uv+dir*.22)*1.25,8.1);
+}
+vec3 environment(vec3 ro,vec3 rd){
+  vec3 col=sky(rd);
+  if(rd.z>=-.0001) return col;
+  vec3 p=ro+rd*((-12.-ro.z)/rd.z);
+  vec2 xy=p.xy-vec2(85.,15./factor);
+  float r=length(xy/vec2(126.,72.));
+  float g=noise(vec2(p.x*.025,p.y*.49+sin(p.x*.022)*.49));
+  float grain=g*.59+.41*noise(vec2(p.x*.055,p.y*2.7+g*3.2));
+  float pool=exp(-.81*sq(r));
+  float ao=exp(-length(max(abs(xy)-vec2(87.,17.),0.))*.10);
+  vec3 wood=mix(vec3(.054,.077,.105),vec3(.39,.307,.244),daylight);
+  wood*=.73+.35*grain+.08*noise(p.xy*.03);
+  wood+=vec3(.24,.28,.30)*daylight*band(xy.x,-117.,85.);
+  wood+=led*(.43-daylight*.28)*pool*(.6+.6*grain);
+  wood*=1.-.9*ao;
+  float fog=smoothstep(75.,350.,p.y)*smoothstep(100.,380.,length(xy));
+  return mix(wood,col,fog);
+}
+vec3 fluid(vec3 p,vec3 n,float len,vec3 rd){
+  float h=clamp(p.z/106.,0.,1.);
+  float bottom=exp(-.032*max(0.,p.z));
+  float l=.74+.18*cos((p.x-85.)*.035)+.06*cos(p.x*.19);
+  float shimmer=noise(p.xz*.043+vec2(p.y*.12,10.))*.55+noise(p.xz*.14)*.21;
+  float shafts=.5+.5*cos(p.x*.13+p.z*.022+shimmer);
+  float foot=exp(-p.z*.11)*(.5+.5*cos((p.x-22.)*.148));
+  vec3 deep=mix(vec3(.012,.17,.37),vec3(.028,.41,.61),daylight);
+  vec3 blue=mix(vec3(.007,.55,.92),vec3(.025,.72,.91),daylight);
+  vec3 c=mix(deep,blue,(.17+.8*bottom+.18*shimmer+.14*shafts)*l);
+  c+=vec3(.09,.48,.55)*(bottom*.48+foot*.68);
+  c+=vec3(.16,.39,.49)*pow(h,6.)*(.48+.7*daylight);
+  c*=.92+.08*shimmer;
+  c=mix(c,vec3(.005,.115,.32),.73*(1.-exp(-.023*max(0.,len-34.))));
+  float edge=min(min(p.x,170.-p.x),min(p.y,30./factor-p.y));
+  vec2 mm=(abs(n.x)>.5?p.yz:p.xz)*factor;
+  vec2 wave=mm*.046+vec2(rd.x,rd.z);
+  float caustic=noise(wave*.41+.6*noise(wave))+.18*noise(wave*2.3)+.05*noise(wave*8.);
+  c*=.83+.19*caustic;
+  c+=vec3(.08,.41,.55)*(.16*band(caustic,.68,.15)+.09*caustic);
+  c+=vec3(.11,.16,.14)*exp(-length(p.xz*factor-chamber.xz)/28.);
+  if(n.z>.5) {
+    vec2 surface=p.xy*factor;
+    float micro=smoothstep(4.,18.,focal/(385.*factor));
+    vec2 ripple=.074*gelSlope(surface*.33)+.031*micro*gelSlope(surface*1.83);
+    vec3 wet=normalize(vec3(-ripple,1.));
+    float fresnel=pow(1.-sat(dot(wet,-rd)),3.);
+    float film=noise(surface*.17+.39*noise(surface*.51));
+    float meniscus=exp(-max(0.,edge*factor)*2.5);
+    c=mix(c,vec3(.18,.77,.94),.56);
+    c+=vec3(.18,.28,.26)*(.54*film+.46*fresnel-.18);
+    c+=vec3(.62,.88,.96)*(.38*meniscus+.28*sparkle(reflect(rd,wet)));
+    c+=vec3(.55,.76,.79)*dust(surface,rd.xy*.75);
+    c+=.035*micro*(noise(surface*3.)-.5);
+    c*=1.-occlusion(p*factor);
+    // Only the base touches the gel. Fill its contact shadow one row
+    // at a time, in stackPoint order, with a softer skirt under the pile.
+    if(pileCount>0){
+      float shade=0.;
+      for(int i=0;i<4;i++){
+        int row=clamp(pileCount-i*4,0,4);
+        if(row==0)break;
+        vec2 d=surface-vec2(104.1-2.6*float(i),11.35);
+        d.y-=clamp(d.y,0.,2.6*float(row-1));
+        shade=max(shade,exp(-dot(d,d)*.38));
+      }
+      c*=1.-.53*shade;
+    }
+  } else {
+    c+=vec3(.44,.79,.95)*dust(mm,(abs(n.x)>.5?rd.yz:rd.xz)*.75);
+    float topDist=abs(106.-p.z)*factor;
+    c+=vec3(.12,.45,.54)*exp(-topDist*.24);
+    c+=vec3(.46,.84,.94)*.56*exp(-2.5*topDist)+led*.32*exp(-.65*p.z);
+    if(abs(n.x)>.5)c*=vec3(.62,.82,.86);
+  }
+  return c;
+}
+// Metal end caps with brushed finish, recessed groove, and a narrow luminous diffuser.
+vec3 metal(vec3 p,vec3 n,vec3 rd,bool lid){
+  float v=lid?p.z-120.:p.z+12.;
+  float width=lid?3.3:12.;
+  float glitter=noise(vec2(p.x*.3,p.z*13.));
+  float x=abs(n.x)>.5?p.y:p.x;
+  float edge=min(abs(v),abs(width-v));
+  float reflec=.16+.33*band(x,23.,21.)+.27*band(x,146.,9.)+.15*cos(x*.06);
+  vec3 c=vec3(.29,.37,.45)*(reflec+.18*glitter)*(.73+daylight*.6);
+  c+=vec3(.32,.43,.53)*exp(-edge*4.);
+  c+=vec3(.07,.085,.10)*band(v,1.3,.33);
+  if(abs(n.z)>.5){
+    c=vec3(.105,.149,.182)*(.9+.55*daylight)+.05*glitter;
+    float d=min(min(abs(p.x+4.),abs(p.x-174.)),min(abs(p.y+4.),abs(p.y-30./factor-4.)));
+    c+=.24*exp(-4.*d);
+    if(lid){
+      float holes=length(mod(p.xy+1.75,3.5)-1.75);
+      if(p.x>52.&&p.x<118.&&abs(p.y-15./factor)<min(7.5,2.+10./factor)) c*=.27+.73*smoothstep(.36,.64,holes);
+    }
+  }else if(!lid){
+    c*=1.-.77*band(v,3.,.22);
+    c+=led*(.68*band(v,9.8,.65)+.21*band(v,10.,2.4));
+    c+=vec3(.76,.98,1.)*.48*band(v,9.8,.21);
+    if(abs(n.y)>.5) {
+      float d=length(vec2(p.x-157.,v-5.65));
+      c+=vec3(.35,1.,.86)*(.85*band(d,0.,.65)+.21*band(d,0.,2.3));
+    }
+  }
+  return c;
+}
+void main(){
+  vec2 screen=gl_FragCoord.xy-resolution*.5;
+  vec3 rd=normalize(forward*focal+right*screen.x+up*screen.y);
+  vec3 origin=eye/factor;
+  float depth=30./factor;
+  vec3 hi=vec3(172.,depth+2.,120.);
+  vec2 shell=box(origin,rd,lo,hi);
+  vec2 base=box(origin,rd,vec3(-5.,-5.,-12.),vec3(175.,depth+5.,0.));
+  vec2 cap=box(origin,rd,vec3(-4.,-4.,120.),vec3(174.,depth+4.,123.3));
+  vec2 gel=box(origin,rd,vec3(0.),vec3(170.,depth,106.));
+  bool inside=shell.x<shell.y;
+  bool lid=lidOpen==0 && cap.x<cap.y && (base.x>base.y||cap.x<base.x);
+  float t=lid?cap.x:base.x;
+  bool hard=(lid||base.x<base.y) && (!inside || t<shell.x || t<shell.y);
+  vec3 p=origin+rd*shell.x;
+  vec3 n=faceNormal(p,lo,hi);
+  float noiseD=(hash(gl_FragCoord.xy)-.5)/180.;
+  gl_FragDepth=1.;
+  if(layer==0){
+    vec3 c=environment(origin,rd);
+    if(inside){
+      c=c*.84+vec3(.017,.06,.084);
+      if(gel.x<gel.y){
+        vec3 q=origin+rd*gel.x;
+        vec3 gn=faceNormal(q,vec3(0.),vec3(170.,depth,106.));
+        c=mix(c,fluid(q,gn,gel.y-gel.x,rd),.94);
+      }else {
+        float rise=max(0.,p.z-106.)*factor;
+        c+=led*.27*exp(-.1*rise);
+        if(factor>1.){
+          vec2 q=p.xz*factor;
+          c=mix(c,vec3(.017,.07,.135),.38);
+          c+=vec3(.10,.32,.39)*(.25+.65*noise(q*.033))*exp(-rise*.055);
+          c+=vec3(.35,.22,.09)*band(q.x,844.,8.)*band(q.y,1075.,11.);
+          c+=.095*noise(q*.18)*noise(q*.12);
+        }
+      }
+    }
+    if(hard){
+      vec3 q=origin+rd*t;
+      vec3 mn=lid?vec3(-4.,-4.,120.):vec3(-5.,-5.,-12.);
+      vec3 mx=lid?vec3(174.,depth+4.,123.3):vec3(175.,depth+5.,0.);
+      vec3 m=metal(q,faceNormal(q,mn,mx),rd,lid);
+      if(!inside || t<=shell.x || gel.x>gel.y || t<gel.x) {
+        c=m; gl_FragDepth=t*dot(rd,forward)/850.;
+      }
+    }
+    color=vec4(c+noiseD,1.);
+  }else{
+    if(!inside||(hard&&t<shell.x))discard;
+    if(abs(n.z)>.5)discard;
+    float v=abs(n.y)>.5?min(p.x+2.,172.-p.x):min(p.y+2.,depth+2.-p.y);
+    float h=min(120.-p.z,p.z);
+    float reflection=pow(1.-abs(dot(n,rd)),3.);
+    float lines=exp(-2.*abs(v))*.83+band(v,1.75,.33)*.61+.28*exp(-abs(v)*.42)
+          +.78*exp(-abs(h)*2.)+.35*band(h,1.08,.22);
+    float beams=.095*band(p.x-p.z*.31,18.,12.)+.049*band(p.x-p.z*.31,34.,2.)+
+       .092*band(p.x+p.z*.08,161.,5.);
+    float windows=beams*(.42+.7*daylight)*(.27+.73*smoothstep(20.,115.,p.z));
+    float opacity=lines+.25*reflection+windows+.22*exp(-abs(106.-p.z)*factor*2.8);
+    color=vec4(mix(vec3(.57,.87,1.),vec3(.91,.98,1.),lines),min(.84,opacity));
+  }
+}`;
+
+const surfaceVertex=common+`
+layout(location=0) in vec3 position;
+layout(location=1) in vec3 normal;
+out vec3 world,N;
+void main(){
+  world=position; N=normal;
+  gl_Position=projectPoint(position);
+}`;
+const surfaceFragment=common+`
+in vec3 world,N;
+out vec4 color;
+void main(){
+  vec3 v=normalize(eye-world);
+  vec3 n=normalize(N);
+  float facing=dot(v,n);
+  if(facing<0.)discard;
+  float ppm=focal/(385.*factor);
+  float macro=smoothstep(3.,16.,ppm);
+  vec2 uv=world.xz+world.y*vec2(.38,-.57);
+  vec2 rough=gelSlope(uv*.63)+.46*macro*gelSlope(uv*2.47);
+  vec3 wet=normalize(n+.093*vec3(rough.x,dot(rough,vec2(.38,-.57)),rough.y));
+  vec3 light=normalize(vec3(-.38,-.38,-.84+daylight*1.65));
+  float diffuse=.52+.48*dot(light,wet);
+  float rim=sq(1.-sat(facing));
+  vec3 reflected=reflect(-v,wet);
+  float detail=noise(uv*.37+.23*rough);
+  float shine=sparkle(reflected)*(.48+.33*detail);
+  float led=exp(-world.z*.037/factor);
+  vec3 c=mix(vec3(.01,.17,.34),vec3(.06,.64,.85),diffuse);
+  c+=vec3(.19,.42,.48)*rim+vec3(.36,.69,.78)*shine;
+  c+=vec3(.1,.4,.4)*led+vec3(.065,.10,.13)*daylight;
+  float royal=1.-smoothstep(12.,23.,length(world.xz-chamber.xz));
+  vec3 nest=mix(vec3(.038,.16,.26),vec3(.21,.64,.69),diffuse);
+  nest+=vec3(.91,.82,.64)*(.32*rim+.52*shine+.075*detail);
+  nest+=vec3(.079,.047,.012)*daylight;
+  c=mix(c,nest,royal*.84);
+  c+=.068*(detail-.5);
+  if(macro>0.){
+    float speck=noise(uv*3.6);
+    float bubbles=pearl((uv-.24*v.xz)*.85,8.4);
+    c+=vec3(.54,.82,.89)*macro*(.06*(speck-.5)+.32*bubbles);
+  }
+  if(chamber.x>=0.){
+    float wide=1.-smoothstep(1.2,7.,ppm);
+    c=mix(c,vec3(.065,.57,.76)+vec3(.29,.32,.27)*(rim+.33*diffuse),wide*.66);
+    c=mix(c,vec3(.91,.67,.34)+.18*rim,wide*royal*.69);
+    if(wide<.98)c*=1.-galleryShade(world);
+  }else c*=1.-occlusion(world);
+  c=mix(c,vec3(.03,.35,.57),.23*sat(world.y/30.));
+  color=vec4(c,1.);
+}`;
+const sphereVertex=common+`
+layout(location=0) in vec3 unitPosition;
+layout(location=1) in vec3 center;
+layout(location=2) in vec3 a;
+layout(location=3) in vec3 b;
+layout(location=4) in vec3 c;
+layout(location=5) in vec4 paint;
+out vec3 N,world;
+out vec4 pigment;
+void main(){
+  vec3 u=unitPosition;
+  vec3 g=u;
+  if(paint.a < -1.5){
+    // Rounded fractured chips. Approximate the normal with the gradient
+    // of a fourth-power superellipsoid, softened around its poles.
+    vec3 u2=u*u;
+    u*=.93*inversesqrt(sqrt(max(dot(u2,u2),.1)));
+    float seed=paint.a < -2.5 ? .5 : hash(center.xz+center.y);
+    u*=1.+.12*u.x*u.z+.18*(seed-.5)*u.y+.09*u.z*u.y;
+    g=mix(u,u*u*u,.82);
+  }
+  world=center+mat3(a,b,c)*u;
+  N=mat3(a/dot(a,a),b/dot(b,b),c/dot(c,c))*g;
+  pigment=paint;
+  gl_Position=projectPoint(world);
+}`;
+const sphereFragment=common+`
+in vec3 N,world;
+in vec4 pigment;
+out vec4 color;
+void main(){
+  vec3 n=normalize(N);
+  vec3 v=normalize(eye-world);
+  float ndv=sat(dot(n,v));
+  vec3 r=reflect(-v,n);
+  float rim=pow(1.-ndv,3.);
+  float k=dot(n,normalize(vec3(-.43,-.58,.82)));
+  float top=max(0.,k);
+  float glow=sat(.4-.65*n.z);
+  float spec=sparkle(r);
+  if(pigment.a < -1.5){
+    // Opaque instance pass: approximate the light transmitted through a
+    // chip using the refracted direction and the gel's deep-to-sky gradient.
+    vec3 face=cross(dFdx(world),dFdy(world));
+    face*=inversesqrt(max(dot(face,face),1e-18));
+    vec3 facet=normalize(n+.45*(dot(face,n)<0.?-face:face));
+    vec3 ray=refract(-v,facet,.75);
+    vec2 uv=world.xz+world.y*vec2(.53,-.47)+ray.xz*.27;
+    float interior=noise(uv*2.7);
+    float edge=sq(1.-sat(dot(facet,v)));
+    float glint=sparkle(reflect(-v,facet));
+    float lit=sat(.49+.28*facet.z+.29*ray.z+.28*(interior-.5));
+    vec3 chip=mix(vec3(.021,.31,.54),vec3(.28,.92,.96),lit);
+    chip*=.81+.17*daylight+.24*top;
+    chip+=vec3(.27,.75,.86)*(.21*glow+.12*interior);
+    chip+=vec3(.71,.95,1.)*(.58*edge+.55*glint+.09*spec);
+    chip+=.37*smoothstep(7.,22.,focal/(385.*factor))*pearl(uv*2.,7.5);
+    color=vec4(chip,1.);
+    return;
+  }
+  if(pigment.a<0.){
+    vec3 cool=mix(vec3(.01,.35,.69),vec3(.79,1.,1.),.67*rim+spec+.17*glow);
+    color=vec4(cool, .11+.52*rim+.53*spec+.14*band(ndv,.45,.16));
+    return;
+  }
+  vec3 c=pigment.rgb*(.41+.37*daylight+.66*top+.23*glow);
+  c+=vec3(.018,.07,.115)*glow;
+  c+=pigment.a*(vec3(.22,.47,.56)*rim+vec3(.62,.72,.8)*spec+
+        vec3(.77,.88,1.)*pow(max(0.,dot(r,normalize(vec3(-.52,-.62,.63)))),52.));
+  float depthFog=sat((106.*factor-world.z)*.34)*sat(length((eye-world).xy)*.0025);
+  float warm=sat(pigment.r*2.-pigment.b*2.);
+  c+=vec3(1.,.61,.18)*warm*(.32*rim+.28*spec+.07*top);
+  c*=1.+.07*smoothstep(20.,70.,focal/(385.*factor))*(noise((world.xz+world.y)*23.)-.5);
+  c=mix(c,vec3(.012,.33,.48),depthFog*.13);
+  color=vec4(c,1.);
+}`;
+
+return {common,screenVertex,tankFragment,surfaceVertex,surfaceFragment,sphereVertex,sphereFragment};
+})();
+// src/ant/rig.mjs
+const __antModule8=(()=>{
+// Procedural workers and founding queen. Local +x points toward the jaws, +z is dorsal.
+// Dimensions in mm are an art direction choice, not species measurements.
+const PI2 = 2 * Math.PI;
+const STRIDE = 2.52, SUPPORT = .57, HIP_HEIGHT = 1.10, PAD = .036;
+const adultScale = ant => ant.queen ? 2 / HIP_HEIGHT : 1;
+const rows = [
+  // hip x, foot x/y, femur and tibia lengths, fore/aft reach of tarsus
+  [ .46,  2.04, 2.22, 1.35, 1.70,   .39],
+  [ .01,  -.05, 2.99, 1.41, 1.79,  -.03],
+  [-.43, -2.16, 2.53, 1.57, 1.90,  -.44]
+];
+
+function add(a,b,s=1) { return [a[0]+s*b[0],a[1]+s*b[1],a[2]+s*b[2]]; }
+function cross(a,b) { return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]; }
+function scale(a,k) { return [a[0]*k,a[1]*k,a[2]*k]; }
+function unit(a) { return scale(a,1/Math.hypot(...a)); }
+const UP = [0,0,1];
+const FRONT = [0,-1,0];
+
+function frame(ant) {
+  let forward = unit(ant.dir);
+  if(ant.haul==='climb'||ant.haul==='descend'){
+    const t=Math.min(1,Math.max(0,(ant.z-103.4)/3.9));
+    const bend=t*t*(3-2*t)*Math.PI*.5;
+    const sign=ant.haul==='climb'?1:-1;
+    forward=[sign*Math.sin(bend),0,sign*Math.cos(bend)];
+  }else if(ant.haul==='approach'||ant.haul==='return'){
+    const m=ant.motion;
+    const x=Math.max(m.ox,m.x),h=Math.max(m.oz,m.z)-107.3;
+    const t=Math.min(1,Math.max(0,(ant.x-91)/(x-91)));
+    const slope=6*t*(1-t)*h/(x-91);
+    const progress=(ant.x-m.ox)/(m.x-m.ox);
+    const angle=ant.haul==='return' ? Math.PI*Math.min(1,progress*5) :
+      Math.atan2(m.y-m.oy,m.x-m.ox)*Math.sin(Math.PI*progress);
+    forward=unit([Math.cos(angle),Math.sin(angle),slope*Math.cos(angle)]);
+  }
+  const size = adultScale(ant);
+  // Feet face the gel on the upper surface. Inside a tunnel, give vertical
+  // climbs a stable roll axis rather than relying on a vanishing horizontal.
+  const t = Math.max(0,Math.min(1,((ant.gelTop ?? 106)+HIP_HEIGHT*size-ant.z)/(3.5*size)));
+  let side = cross(add(scale(UP,1-t),FRONT,t),forward);
+  if (Math.hypot(...side) < .12) {
+    side = cross(Math.abs(forward[2])>.85 ? FRONT : UP,forward);
+  }
+  side = unit(side);
+  const normal = cross(forward,side);
+  return v => scale([
+    v[0]*forward[0]+v[1]*side[0]+v[2]*normal[0],
+    v[0]*forward[1]+v[1]*side[1]+v[2]*normal[1],
+    v[0]*forward[2]+v[1]*side[2]+v[2]*normal[2]
+  ],size);
+}
+
+// Distance phase keeps stance feet fixed as velocity varies. During recovery
+// the foot advances one stride in the world, with zero speed at touchdown.
+function leg(row,side,travel,bob,sway,stationary,rake) {
+  const [x,fx,fy,L1,L2,tx] = rows[row];
+  const offset = ((side < 0) !== (row === 1)) ? .5 : 0;
+  const phase = (travel + offset) % 1;
+  const stance = phase <= SUPPORT;
+  const swing = stance ? 0 : (phase-SUPPORT)/(1-SUPPORT);
+  // Brace the middle and rear pairs while the forelegs rake in alternation.
+  const pull = row===0 ? Math.max(0,side*rake)**2 : 0;
+  const reach = STRIDE * (SUPPORT/2-phase+swing*swing*(3-2*swing));
+  const lift = stationary ? .19*pull : .36*Math.sin(Math.PI*swing)**2;
+  const hip = [x,.23*side+sway,-.13+bob];
+  const base = [x+.31*tx+.09*reach,.52*side+sway,-.32+bob];
+  const foot = [fx+reach*(1-.35*pull)+.18*pull,side*(fy-.18*pull-.36*lift),-HIP_HEIGHT+PAD+lift];
+  // The heel comes up first. Let the toe uncurl before the next plant.
+  const roll = lift*(1.16-.78*swing);
+  const ankle = [foot[0]-tx+.38*roll,foot[1]-side*(row===1 ? .47 : .29),foot[2]+.14+.53*roll];
+  const knuckle = add(foot,add(ankle,foot,-1),.42);
+  knuckle[2]-=.041+.16*roll;
+
+  // Two-link IK in a plane containing the local up vector.
+  const delta = add(ankle,base,-1);
+  const d = Math.hypot(...delta);
+  const dir = scale(delta,1/d);
+  const pole = unit(cross(dir,cross(UP,dir)));
+  const along = (L1*L1-L2*L2+d*d)/(2*d);
+  const knee = add(add(base,dir,along),pole,Math.sqrt(Math.max(0,L1*L1-along*along)));
+  return {row,side,stance:stationary ? !pull : stance,hip,base,knee,ankle,knuckle,foot};
+}
+
+function gait(ant,time) {
+  const travel = ant.distance/(STRIDE*adultScale(ant))+(Number(ant.id)||0)*.381966;
+  // Founding queens may walk while feeding, tending brood or shaping a room.
+  // Legacy workers don't store motion segments and can still use action labels.
+  const stationary = ant.motion !== undefined ? ant.motion===null :
+    ['dig','drop','rest','lay','feed','tend'].includes(ant.action);
+  const step = stationary ? 0 : Math.sin(PI2*travel);
+  const rake = stationary && ant.action==='dig' ? Math.sin(12*time) : 0;
+  const sway = .059*step+.039*rake;
+  const bob = (stationary ? .012*Math.sin(time*3.1) : .035*Math.sin(2*PI2*travel))-
+    (ant.load ? .041 : .025*rake*rake);
+  const legs = [];
+  for (let i=0;i<3;i++) for (const s of [-1,1]) legs.push(leg(i,s,travel,bob,sway,stationary,rake));
+  return {legs,bob,sway,step};
+}
+
+const antTime = (ant,tick) => tick/60 + (Number(ant.id)||0)*1.132;
+
+// Inspectable world-space joint positions for contact validation.
+function antLegs(ant,tick=0) {
+  const rotate = frame(ant);
+  const origin = [ant.x,ant.y,ant.z];
+  return gait(ant,antTime(ant,tick)).legs.map(item => {
+    for (const joint of ['hip','base','knee','ankle','knuckle','foot']) {
+      item[joint] = add(origin,rotate(item[joint]));
+    }
+    return item;
+  });
+}
+
+// sRGB exoskeleton, joint and cuticle tones. The fourth channel is gloss.
+const shell = [.116,.072,.064,.73], head = [.136,.078,.061,.79];
+const gaster = [.047,.035,.044,.88], rim = [.086,.054,.051,.76];
+const limb = [.186,.083,.039,.52], root = [.222,.111,.061,.54];
+const tibia = [.143,.062,.034,.48], joint = [.09,.041,.024,.61];
+const eye = [.019,.013,.014,.99], amber = [.283,.133,.059,.39];
+const ice = [.4,.865,.984,.86], frost = [.72,.969,1,.73];
+const obsidian = [.089,.052,.066,.94], lacquer = [.241,.079,.037,.78];
+const gilt = [.97,.554,.106,.64], honey = [.64,.252,.048,.62];
+const paleGold = [1,.793,.363,.88], setae = [.382,.239,.138,.37];
+const wingScar = [.389,.15,.043,.62], iridescence = [.254,.274,.323,.97];
+
+// emit(center xyz, three orthogonal half-axes xyz, sRGB, gloss)
+function poseAnt(ant,tick,emit,detail=true) {
+  const rotate = frame(ant);
+  const time = antTime(ant,tick);
+  const {legs,bob,sway,step} = gait(ant,time);
+  // Rotate complete groups rigidly about their pedicel or neck. Legs solve
+  // directly in the parent frame so torso weight shifts never drag a foot.
+  let pivot=0, cs=1, sn=0, lateral=sway;
+  function swivel(x,angle) {
+    pivot=x; cs=Math.cos(angle); sn=Math.sin(angle);
+  }
+  function axis(v) {
+    return sn ? rotate([v[0]*cs-v[1]*sn,v[0]*sn+v[1]*cs,v[2]]) : rotate(v);
+  }
+  function oval(center,a,b,d,material) {
+    const x=center[0]-pivot, y=center[1];
+    const c = rotate([pivot+x*cs-y*sn,lateral+x*sn+y*cs,center[2]]);
+    emit(ant.x+c[0],ant.y+c[1],ant.z+c[2],...axis(a),...axis(b),...axis(d),...material);
+  }
+  function body(x,y,z,l,w,h,m,pitch=0) {
+    const c = Math.cos(pitch),s = Math.sin(pitch);
+    oval([x,y,z],[l*c,0,l*s],[0,w,0],[-h*s,0,h*c],m);
+  }
+  function rod(a,b,r,m,overlap=.015) {
+    const delta = add(b,a,-1);
+    const len = Math.hypot(...delta);
+    const u = scale(delta,1/len);
+    const v = unit(cross(Math.abs(u[2])<.9 ? UP : FRONT,u));
+    oval(add(a,delta,.5),scale(u,len*.5+overlap),scale(v,r),scale(cross(u,v),r),m);
+  }
+  function taper(a,b,r,m) {
+    if (!detail) return rod(a,b,r,m,.05);
+    const d = add(b,a,-1);
+    rod(a,add(a,d,.77),1.03*r,m,.035);
+    rod(add(a,d,.35),b,.76*r,m,.035);
+  }
+  const q = !!ant.queen;
+  const dig = ant.action==='dig', drop = ant.action==='drop';
+  const feed = ant.action==='feed', lay=ant.action==='lay';
+  const bite = dig || feed ? .5+.5*Math.sin(time*(dig ? 24 : 13)) : 0;
+  const neck = bob+.033*Math.sin(time*4)-.16*bite-(drop || feed ? .085 : 0)+(ant.load&&!drop ? .102 : 0);
+  const rear = bob+.035*Math.sin(time*2.7)+(lay ? .053*(1+Math.sin(time*7.5)) : 0);
+  const tailSwing=.047*step+(lay ? .091 : .024)*Math.sin(time*2.35);
+
+  // Mesosoma, two waist nodes, then a fuller teardrop-shaped gaster.
+  body(.38,0,bob,.5,q ? .605 : .476,q ? .536 : .433,q?lacquer:shell,.09);
+  body(-.24,0,bob-.03,.529,q ? .559 : .39,q ? .51 : .37,q?obsidian:shell,-.04);
+  body(-.844,0,bob-.054,.281,.207,.283,q?honey:root,-.17);
+  body(-1.15,0,bob-.027,.234,.238,.255,q?lacquer:shell,-.11);
+  if (q) {
+    // Enlarged flight-muscle shield with paired de-alation scars and domed scutellum.
+    body(.024,0,bob+.16,.704,.649,.59,obsidian,.065);
+    body(.358,0,bob+.41,.373,.58,.282,honey,.08);
+    body(.298,0,bob+.42,.384,.533,.322,lacquer,.067);
+    body(-.347,0,bob+.417,.345,.515,.235,wingScar,.25);
+    body(-.337,0,bob+.437,.329,.457,.238,obsidian,.22);
+    for (const s of [-1,1]) {
+      body(.026,.562*s,bob+.294,.334,.113,.203,honey,.226);
+      body(-.078,.597*s,bob+.31,.174,.095,.143,gilt,.3);
+      if(detail){
+        body(-.068,.633*s,bob+.328,.103,.076,.09,obsidian,.35);
+        body(.328,.501*s,bob+.425,.21,.059,.082,paleGold,-.42);
+        body(-.267,.26*s,bob+.61,.239,.064,.044,wingScar,.275);
+        body(-.521,.41*s,bob+.192,.19,.069,.118,root,.52);
+      }
+    }
+    // Independent rigid abdominal plates overlap a warm intersegment membrane.
+    swivel(-1.15,tailSwing);
+    const pulse=1+.022*Math.sin(time*3.1)+(lay ? .027*Math.sin(time*7.5) : 0);
+    body(-2.272,0,rear,1.113,.917*pulse,.831,honey,.04);
+    body(-1.935,0,rear+.031,.712,.896*pulse,.82,lacquer,.13);
+    body(-2.288,0,rear,.662,.992*pulse,.887,obsidian,.115);
+    body(-2.714,0,rear-.035,.53,.943*pulse,.811,obsidian,.142);
+    body(-3.027,0,rear-.088,.4,.772*pulse,.676,rim,.21);
+    body(-3.254,0,rear-.137,.261,.501*pulse,.47,obsidian,.23);
+    for(const [x,z,l,r,h,p] of [
+      [-1.753,.042,.133,.876,.80,.085],[-2.009,.018,.117,.978,.884,.093],
+      [-2.546,-.025,.116,.988,.878,.132],[-2.926,-.064,.091,.843,.736,.183],
+      [-3.196,-.111,.068,.626,.554,.20]
+    ]){
+      body(x,0,rear+z,l,r*pulse,h,gilt,p);
+      if(detail){
+        body(x-.041,0,rear+z-.009,l*.52,(r+.007)*pulse,h+.004,honey,p);
+        for(const s of [-1,1]){
+          body(x+.014,s*r*pulse*.70,rear+z+h*.693,l*.54,.052,.041,paleGold,p);
+          body(x,s*r*pulse*.947,rear+z+h*.318,.053,.035,.043,obsidian,p);
+          rod([x,s*r*pulse,rear+z],[x-.129,s*(r*pulse+.068),rear+z+.022],.011,setae,.004);
+        }
+      }
+    }
+  } else {
+    swivel(-1.15,tailSwing);
+    body(-1.848,0,rear,.709,.656,.609,rim,.02);
+    body(-2.218,0,rear-.053,.835,.721,.666,gaster,.14);
+    if (detail) {
+      body(.114,0,bob+.251,.32,.345,.18,root,-.03);
+      body(-.385,0,bob+.234,.249,.263,.16,rim,-.05);
+      body(-2.572,0,rear-.108,.5,.638,.589,gaster,.18);
+      body(-2.828,0,rear-.153,.309,.502,.465,rim,.23);
+      body(-2.989,0,rear-.197,.21,.339,.316,gaster,.27);
+      for(const [x,z,l,w,h,p] of [
+        [-1.955,-.053,.066,.699,.642,.11],[-2.487,-.1,.072,.69,.639,.16],[-2.767,-.154,.058,.605,.552,.17]
+      ]){
+        body(x,0,rear+z,l,w,h,root,p);
+        for(const s of [-1,1]) {
+          body(x,s*w*.955,rear+z+h*.3,.046,.027,.036,eye,p);
+          rod([x,s*w,rear+z],[x-.12,s*(w+.055),rear+z+.033],.009,setae,.003);
+        }
+      }
+    }
+  }
+
+  // Head and clypeus. Lower the mouth during excavation and delivery.
+  const scan = ant.load ? .018 : dig ? .043 : ant.action==='tend' ? .14 : .079;
+  swivel(.883,scan*Math.sin(time*(dig ? 12 : 3.12))-.032*step);
+  body(.883,0,neck,.33,.258,.248,joint);
+  body(1.676,0,neck-.057,.822,.709,.64,q?lacquer:head,-.18);
+  body(2.166,0,neck-.244,.423,.511,.414,shell,-.256);
+  if (q) {
+    // Triangular ocelli on the dorsal head, with reflective amber sockets.
+    for(const [x,y,z] of [[1.668,0,.59],[1.41,-.149,.576],[1.41,.149,.576]]) {
+      body(x,y,neck+z,.095,.083,.049,gilt,-.115);
+      if(detail)body(x,y,neck+z+.031,.064,.059,.048,iridescence,-.115);
+    }
+  }
+  for (const s of [-1,1]) {
+    if(q)body(1.822,.62*s,neck+.051,.256,.128,.225,honey,-.14);
+    body(1.827,.64*s,neck+.052,.212,.113,.194,eye,-.14);
+    if (detail) {
+      body(1.938,.459*s,neck-.199,.493,.229,.408,head,-.19);
+      body(1.744,.35*s,neck+.307,.412,.239,.214,head,-.213);
+      body(2.155,.248*s,neck+.161,.211,.145,.156,rim,-.163);
+      body(1.873,.729*s,neck+.136,.071,.028,.048,iridescence,-.28);
+      body(1.911,.737*s,neck+.153,.022,.023,.023,q?paleGold:setae);
+      body(1.838,.534*s,neck+.22,.113,.061,.053,iridescence,-.26);
+      if(q)body(1.87,.539*s,neck+.254,.052,.039,.028,paleGold,-.26);
+    }
+    const opening = ant.load ? .271 : .038+.212*bite+.021*(1+Math.sin(time*7));
+    const jaw = [2.339,.313*s,neck-.387];
+    const elbow = [2.871,(.321+opening*.53)*s,neck-.536];
+    const tip = [3.224,opening*s,neck-.612];
+    rod(jaw,elbow,q ? .16 : .14,q?wingScar:joint,.105);
+    rod(elbow,tip,q ? .106 : .087,q?honey:limb,.058);
+    if (detail) {
+      body(...elbow,.116,.108,.103,rim);
+      rod(add(elbow,add(tip,elbow,-1),.46),[3.019,(opening+.016)*s,neck-.611],.043,joint);
+      const palp=[2.675,(.14+.053*Math.sin(13*time+s))*s,neck-.58];
+      rod([2.283,.13*s,neck-.445],palp,.047,root);
+      rod(palp,[2.832,.122*s,neck-.64-.056*bite],.031,amber);
+    }
+
+    // Antennae bend sharply after the scape. Left and right probe out of phase.
+    const sweep = Math.sin(time*5.4+s*1.8)+.47*Math.sin(time*9.1+.3*s);
+    const socket = [2.21,.286*s,neck+.228];
+    // Scan with fixed-length links. Open wide around the gel when carrying.
+    function probe(start,len,yaw,dz) {
+      const r=Math.sqrt(len*len-dz*dz);
+      return add(start,[r*Math.cos(yaw),s*r*Math.sin(yaw),dz]);
+    }
+    const spread=ant.load ? .26 : 0;
+    const bend = probe(socket,1.23,.842-.21*sweep+spread,.35+.159*Math.sin(time*5+s));
+    const mid = probe(bend,.805,.214-.41*sweep+spread,-.295-.095*bite);
+    const end = probe(mid,.836,.04-.42*sweep+spread,-.512-.086*bite+.093*Math.sin(time*6.27+s));
+    if(q)body(...socket,.099,.095,.094,gilt);
+    rod(socket,bend,.053,q?wingScar:limb,.054);
+    rod(bend,mid,.042,tibia,.035);
+    rod(mid,end,.046,tibia,.03);
+    if (detail) {
+      body(...bend,.072,.078,.071,q?gilt:root);
+      const d1 = add(mid,bend,-1),d2 = add(end,mid,-1);
+      for (let j=1;j<=4;j++) {
+        body(...add(bend,d1,j/4),.05,.048,.044,limb);
+        body(...add(mid,d2,j/4),.053,.051,.049,limb);
+      }
+      rod(add(mid,d2,.74),end,.061,q?honey:root,.053);
+    }
+  }
+
+  swivel(0,0);
+  lateral=0;
+  for (const {hip,base,knee,ankle,knuckle,foot,row,side} of legs) {
+    rod(hip,base,.12,root,.066);
+    taper(base,knee,.103,q?wingScar:limb);
+    taper(knee,ankle,.072,tibia);
+    if(!detail) rod(ankle,foot,.045,tibia,.007);
+    if (detail) {
+      rod(ankle,knuckle,.046,tibia,.029);
+      rod(knuckle,foot,.035,limb,.018);
+      if(row===0)rod(ankle,add(ankle,[.063,-.19*side,-.084]),.028,amber,.005);
+      body(...base,.115,.109,.102,joint);
+      body(...knee,.092,.087,.09,q?honey:joint);
+      body(...ankle,.061,.065,.063,amber);
+      body(...foot,.086,.059,PAD,joint);
+      const claw = add(foot,[rows[row][5]*.27,side*.068,-.012]);
+      rod(foot,claw,.02,joint,.001);
+    }
+  }
+  if (ant.load > 0) {
+    if(ant.haul){
+      // This piece is carried to the surface intact. Match its deposited
+      // dimensions and freeze its fracture pattern while the jaws move.
+      body(3.64,0,.08+bob,1.32,1.26,1.22,[.15,.83,.99,-3],.08);
+      return;
+    }
+    const hz = Math.max(neck-.325,-HIP_HEIGHT+.61);
+    body(3.788,0,hz,.761,.703,.598,ice,.258);
+    if (detail) {
+      body(3.602,-.263,hz+.241,.46,.472,.334,ice,-.35);
+      body(4.133,.112,hz-.046,.39,.481,.511,ice,.36);
+      body(3.752,.337,hz+.302,.305,.281,.212,frost,.28);
+    }
+  }
+}
+
+// A brood item rests against the nursery floor. Rotate each around the
+// front-facing normal, using only its ID so camera changes cannot move it.
+const pearl=[.998,.964,.821,.5], cream=[1,.831,.525,.53];
+const husk=[.94,.663,.291,.34], seam=[.77,.453,.164,.39];
+const ivory=[.993,.976,.931,.75], silk=[1,.867,.61,.49];
+const caramel=[.471,.23,.109,.58];
+function poseBrood(item,tick,emit,detail=true) {
+  const seed=(Number(item.id)||0)*2.39996;
+  const t=tick/60+seed;
+  const u=Math.max(0,Math.min(1,item.progress ?? 0));
+  const theta=.69*Math.sin(seed);
+  const c=Math.cos(theta),s=Math.sin(theta);
+  function oval(x,y,z,l,w,h,color,angle=0) {
+    const cx=Math.cos(theta+angle),sx=Math.sin(theta+angle);
+    emit(item.x+c*x-s*y,item.y-z,item.z+s*x+c*y,
+         cx*l,0,sx*l,-sx*w,0,cx*w,0,-h,0,...color);
+  }
+  if(item.stage==='egg'){
+    const size=.86+.14*u;
+    const wave=.01*u*Math.sin(t*3.7);
+    oval(0,0,0,.726*size,.429*size+wave,.43*size,pearl);
+    if(detail){
+      oval(-.14,0,.037,.559*size,.405*size,.408*size,ivory);
+      oval(.148,.011,.274*size,.33*size,.161*size,.152*size,cream,.07);
+      oval(-.08,.142*size,.373*size,.23*size,.058,.057,ivory,.05);
+    }
+    return;
+  }
+  if(item.stage==='larva'){
+    // Ringed, curled grub. A small wave travels down the soft abdomen.
+    const size=.64+.36*u;
+    const n=detail?10:6;
+    for(let i=0;i<=n;i++){
+      const f=i/n;
+      const pulse=Math.sin(t*2.64+f*7);
+      const angle=-1.15+f*2.03+.052*pulse;
+      const x=1.43*size*Math.sin(angle);
+      const y=size*(.94-1.28*Math.cos(angle))+.042*pulse;
+      const r=size*(.282+.247*Math.sin(f*Math.PI)+.017*pulse);
+      oval(x,y,.014*pulse,Math.max(r*.73,size*2.27/n),r,r*.91,
+        i===n?seam:i===0?cream:i%2===0?pearl:silk,angle);
+      if(detail&&i>0&&i<n){
+        oval(x,y,r*.858,.102*size,.105*size,.055*size,ivory,angle);
+      }
+      if(i===n) {
+        oval(x+.095*size,y+.078*size,r*.66,.119*size,.113*size,.094*size,caramel);
+      }
+    }
+    return;
+  }
+  if(item.stage!=='pupa') throw new TypeError('Unknown ANTWORKS brood stage');
+  // The pale casing gives way to recognizable abdominal plates, advancing
+  // pigmentation of compound eyes and six folded legs as eclosion approaches.
+  const hue=husk.map((v,i)=>v*(1-u)+lacquer[i]*u);
+  const pupil=cream.map((v,i)=>v*(1-u)+eye[i]*u);
+  const angle=.036*Math.sin(t*3.2);
+  oval(0,0,0,1.944,.746,.588,husk);
+  oval(-.82,0,.252,.984,.684,.504,cream);
+  oval(.278,0,.416,.5,.411,.338,hue);
+  oval(1.103,0,.309,.565,.567,.378,hue,angle);
+  if(detail){
+    for(let i=0;i<5;i++){
+      const x=-1.42+i*.225;
+      const y=Math.sqrt(1-((x+.82)/.984)**2);
+      oval(x,0,.259,.112,.676*y,.529*y,u>.6?hue:seam);
+    }
+  }
+  for(const sign of [-1,1]){
+    oval(1.134,.371*sign,.546,.144,.095,.105,pupil);
+    if(!detail)continue;
+    for(let i=0;i<3;i++){
+      oval(.15-i*.165,sign*(.201+.152*i),.668-.067*i,
+        .531,.064,.068,silk,sign*(.52-.2*i));
+      oval(-.449-i*.115,sign*(.311+.135*i),.554-.069*i,.395,.051,.049,pearl,-.282*sign);
+    }
+    oval(1.181,.235*sign,.634,.41,.041,.04,cream,-.21*sign);
+    oval(.754,.415*sign,.546,.216,.037,.04,pearl,-.52*sign);
+  }
+}
+
+return {antLegs,poseAnt,poseBrood};
+})();
+// src/excavation/mesh.mjs
+const __antModule9=(()=>{
+
+const { HABITAT } = __antModule2;
+
+const { validateCut } = __antModule3;
+
+// Surface nets on the union of excavation spheres. This is a display surface;
+// the integer material balance lives in gel.mjs. A ghost layer repeats each
+// boundary, making the tunnel rim reach the exact plane without closing it.
+const { width, depth, gelHeight } = HABITAT;
+const rowStride = width + 3;
+const slabStride = rowStride * (depth + 3);
+const size = slabStride * (gelHeight + 3);
+const corners = [0, 1, rowStride, rowStride + 1,
+  slabStride, slabStride + 1, slabStride + rowStride, slabStride + rowStride + 1];
+const edges = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+
+// Reuse working storage, never returned to callers. Cell indices are read only
+// on crossing edges, where all four adjacent cells necessarily have vertices.
+const field = new Float32Array(size);
+const vertexAt = new Uint32Array(size);
+const cell = new Float32Array(8);
+// Retain temporary capacity across cuts so the renderer only allocates the
+// three compact buffers it actually uploads when the surface changes.
+let positions = new Float32Array(32768 * 3);
+let normals = new Float32Array(32768 * 3);
+let indices = new Uint32Array(32768 * 6);
+let vertexCount = 0, indexCount = 0;
+
+function grow(buffer) {
+  const larger = new buffer.constructor(buffer.length * 2);
+  larger.set(buffer);
+  return larger;
+}
+
+function addSphere(sphere) {
+  validateCut(sphere);
+  const { x, y, z, r } = sphere;
+  // Samples outside a two-millimetre band cannot take part in a zero cell.
+  const radius = r + 2;
+  const xa = Math.max(-1, Math.ceil(x - radius)), xb = Math.min(width + 1, Math.floor(x + radius));
+  const ya = Math.max(-1, Math.ceil(y - radius)), yb = Math.min(depth + 1, Math.floor(y + radius));
+  const za = Math.max(-1, Math.ceil(z - radius)), zb = Math.min(gelHeight + 1, Math.floor(z + radius));
+  for (let k = za; k <= zb; k++) {
+    const dz2 = (Math.max(0, Math.min(k, gelHeight)) - z) ** 2;
+    for (let j = ya; j <= yb; j++) {
+      const d2 = (Math.max(0, Math.min(j, depth)) - y) ** 2 + dz2;
+      const offset = (k+1) * slabStride + (j+1) * rowStride + 1;
+      for (let i = xa; i <= xb; i++) {
+        const dx = Math.max(0, Math.min(i, width)) - x;
+        const distance = Math.sqrt(d2 + dx * dx) - r;
+        const index = offset + i;
+        if (field[index] > distance) field[index] = distance;
+      }
+    }
+  }
+}
+
+function vertex(i, j, k, p) {
+  for (let c = 0; c < 8; c++) cell[c] = field[p + corners[c]];
+  let dx = 0, dy = 0, dz = 0, n = 0;
+  // Average the linearly interpolated edge intersections in this cell.
+  for (let e = 0; e < 12; e++) {
+    const a = edges[e][0], b = edges[e][1];
+    const aValue = cell[a], bValue = cell[b];
+    if ((aValue < 0) === (bValue < 0)) continue;
+    const t = aValue / (aValue - bValue);
+    dx += (a & 1) + (e < 4 ? t : 0);
+    dy += ((a >> 1) & 1) + (e >= 4 && e < 8 ? t : 0);
+    dz += ((a >> 2) & 1) + (e >= 8 ? t : 0);
+    n++;
+  }
+  const at = vertexCount * 3;
+  if (at === positions.length) {
+    positions = grow(positions);
+    normals = grow(normals);
+  }
+  vertexAt[p] = vertexCount++;
+  positions[at] = Math.max(0, Math.min(width, i + dx/n));
+  positions[at+1] = Math.max(0, Math.min(depth, j + dy/n));
+  positions[at+2] = Math.max(0, Math.min(gelHeight, k + dz/n));
+
+  // The negative SDF gradient points from gel into the air of the tunnel.
+  const nx = cell[0]-cell[1]+cell[2]-cell[3]+cell[4]-cell[5]+cell[6]-cell[7];
+  const ny = cell[0]+cell[1]-cell[2]-cell[3]+cell[4]+cell[5]-cell[6]-cell[7];
+  const nz = cell[0]+cell[1]+cell[2]+cell[3]-cell[4]-cell[5]-cell[6]-cell[7];
+  const length = Math.sqrt(nx * nx + ny * ny + nz * nz);
+  normals[at] = length > 1e-9 ? nx / length : 0;
+  normals[at+1] = length > 1e-9 ? ny / length : 0;
+  normals[at+2] = length > 1e-9 ? nz / length : 1;
+}
+
+function quad(p, u, v, reverse) {
+  const a = vertexAt[p], b = vertexAt[p-u], c = vertexAt[p-u-v], d = vertexAt[p-v];
+  if (indexCount === indices.length) indices = grow(indices);
+  indices[indexCount++] = a;
+  indices[indexCount++] = reverse ? d : b;
+  indices[indexCount++] = c;
+  indices[indexCount++] = a;
+  indices[indexCount++] = c;
+  indices[indexCount++] = reverse ? b : d;
+}
+
+function tunnelMesh(cuts) {
+  field.fill(2);
+  for (const cut of cuts) addSphere(cut);
+  vertexCount = 0;
+  indexCount = 0;
+  for (let k = -1; k <= gelHeight; k++) {
+    for (let j = -1; j <= depth; j++) {
+      let p = (k+1) * slabStride + (j+1) * rowStride;
+      for (let i = -1; i <= width; i++, p++) {
+        const inside = field[p] < 0;
+        const crossingX = inside !== (field[p+1] < 0);
+        const crossingY = inside !== (field[p+rowStride] < 0);
+        const crossingZ = inside !== (field[p+slabStride] < 0);
+        if (!crossingX && !crossingY && !crossingZ &&
+            (field[p+rowStride+1] < 0) === inside &&
+            (field[p+slabStride+1] < 0) === inside &&
+            (field[p+slabStride+rowStride] < 0) === inside &&
+            (field[p+slabStride+rowStride+1] < 0) === inside) continue;
+        vertex(i, j, k, p);
+        if (crossingX && j >= 0 && k >= 0) quad(p, rowStride, slabStride, inside);
+        if (crossingY && k >= 0 && i >= 0) quad(p, slabStride, 1, inside);
+        if (crossingZ && i >= 0 && j >= 0) quad(p, 1, rowStride, inside);
+      }
+    }
+  }
+  return { positions: positions.slice(0, vertexCount * 3), normals: normals.slice(0, vertexCount * 3),
+    indices: indices.slice(0, indexCount) };
+}
+
+return {tunnelMesh};
+})();
+// src/excavation/gallery.mjs
+const __antModule10=(()=>{
+
+const { validateCut } = __antModule3;
+
+const { HABITAT } = __antModule2;
+
+// Founding tank, in millimetres. An edge belongs to the tile containing
+// its lower endpoint. Neighbouring tiles sample exactly the same world
+// coordinates in the overlap, so the boundary normals agree as well.
+const Y=HABITAT.depth, TILE=16;
+const row=TILE+4, slab=row*(Y+5), scratchSize=slab*(TILE+4);
+const corner=[0,1,row,row+1,slab,slab+1,slab+row,slab+row+1];
+const low=[0,2,4,6, 0,1,4,5, 0,1,2,3];
+const field=new Float32Array(scratchSize);
+const cellIds=new Uint32Array(scratchSize);
+const values=new Float32Array(8);
+const points=new Float32Array(scratchSize*3);
+const gradients=new Float32Array(scratchSize*3);
+const faces=new Uint32Array(scratchSize*18);
+let nPoints, nFaces;
+
+// Scratch buffers hold one tile, including the apron for surface nets and
+// the extended finite differences. Always clamp to the *tank*, not a tile.
+function stamp(tile,{x,y,z,r}) {
+  const {X,Z}=tile;
+  const band=r+2;
+  const xa=Math.max(tile.x0-2,Math.ceil(x-band)), xb=Math.min(tile.x1+2,Math.floor(x+band));
+  const ya=Math.max(-2,Math.ceil(y-band)), yb=Math.min(Y+2,Math.floor(y+band));
+  const za=Math.max(tile.z0-2,Math.ceil(z-band)), zb=Math.min(tile.z1+2,Math.floor(z+band));
+  for(let k=za;k<=zb;k++){
+    const dz=Math.min(Z,Math.max(0,k))-z;
+    for(let j=ya;j<=yb;j++){
+      const dy=Math.min(Y,Math.max(0,j))-y;
+      const yz=dy*dy+dz*dz;
+      let p=(k-tile.z0+2)*slab+(j+2)*row+xa-tile.x0+2;
+      for(let i=xa;i<=xb;i++,p++){
+        const dx=Math.min(X,Math.max(0,i))-x;
+        let d=Math.sqrt(yz+dx*dx)-r;
+        // A narrow fillet between consecutive bites reduces sub-grid
+        // scallops and diagonal pinches under oblique lighting.
+        const old=field[p];
+        const blend=old<2 ? Math.max(0,1.1-Math.abs(old-d)) : 0;
+        d=Math.min(old,d)-blend*blend/4.4;
+        // Exact lattice tangencies would collapse several vertices together.
+        if(d<old)field[p]=d<0?Math.min(d,-.001):Math.max(d,.001);
+      }
+    }
+  }
+}
+
+function vertex(tile,i,j,k,p) {
+  if(cellIds[p])return cellIds[p]-1;
+  for(let c=0;c<8;c++)values[c]=field[p+corner[c]];
+  let x=0,y=0,z=0,hits=0,nx=0,ny=0,nz=0;
+  for(let e=0;e<12;e++){
+    const axis=e>>2;
+    const a=low[e], b=a+(1<<axis);
+    const u=values[a],v=values[b];
+    const step=corner[1<<axis];
+    const slope=(u-v)+.17*(field[p+corner[a]-step]-field[p+corner[b]+step]);
+    if(axis===0)nx+=slope;
+    else if(axis===1)ny+=slope;
+    else nz+=slope;
+    if((u<0)===(v<0))continue;
+    const t=u/(u-v);
+    x+=(a&1)+(axis===0?t:0);
+    y+=((a>>1)&1)+(axis===1?t:0);
+    z+=((a>>2)&1)+(axis===2?t:0);
+    hits++;
+  }
+  const index=nPoints++;
+  cellIds[p]=index+1;
+  const q=index*3;
+  points[q]=Math.min(tile.X,Math.max(0,i+x/hits));
+  points[q+1]=Math.min(Y,Math.max(0,j+y/hits));
+  points[q+2]=Math.min(tile.Z,Math.max(0,k+z/hits));
+  const length=Math.sqrt(nx*nx+ny*ny+nz*nz);
+  gradients[q]=length>1e-8?nx/length:0;
+  gradients[q+1]=length>1e-8?ny/length:0;
+  gradients[q+2]=length>1e-8?nz/length:1;
+  return index;
+}
+
+function quad(a,b,c,d,reverse) {
+  faces[nFaces++]=a;
+  faces[nFaces++]=reverse?d:b;
+  faces[nFaces++]=c;
+  faces[nFaces++]=a;
+  faces[nFaces++]=c;
+  faces[nFaces++]=reverse?b:d;
+}
+
+function rebuild(t){
+  field.fill(2);
+  cellIds.fill(0);
+  nPoints=nFaces=0;
+  let xa=t.x1,xb=t.x0,ya=Y,yb=0,za=t.z1,zb=t.z0;
+  for(const sphere of t.spheres){
+    const {x,y,z,r}=sphere;
+    stamp(t,sphere);
+    xa=Math.min(xa,Math.floor(x-r)); xb=Math.max(xb,Math.ceil(x+r));
+    ya=Math.min(ya,Math.floor(y-r)); yb=Math.max(yb,Math.ceil(y+r));
+    za=Math.min(za,Math.floor(z-r)); zb=Math.max(zb,Math.ceil(z+r));
+  }
+  xa=Math.max(xa,t.x0); xb=Math.min(xb,t.x1);
+  ya=Math.max(ya,0); yb=Math.min(yb,Y);
+  za=Math.max(za,t.z0); zb=Math.min(zb,t.z1);
+  for(let k=za;k<=zb;k++)for(let j=ya;j<=yb;j++){
+    let p=(k-t.z0+2)*slab+(j+2)*row+xa-t.x0+2;
+    for(let i=xa;i<=xb;i++,p++){
+      const inside=field[p]<0;
+      const dx=inside!==(field[p+1]<0);
+      const dy=inside!==(field[p+row]<0);
+      const dz=inside!==(field[p+slab]<0);
+      if(!(dx||dy||dz))continue;
+      const a=vertex(t,i,j,k,p);
+      if(dx)quad(a,vertex(t,i,j-1,k,p-row),vertex(t,i,j-1,k-1,p-row-slab),vertex(t,i,j,k-1,p-slab),inside);
+      if(dy)quad(a,vertex(t,i,j,k-1,p-slab),vertex(t,i-1,j,k-1,p-1-slab),vertex(t,i-1,j,k,p-1),inside);
+      if(dz)quad(a,vertex(t,i-1,j,k,p-1),vertex(t,i-1,j-1,k,p-1-row),vertex(t,i,j-1,k,p-row),inside);
+    }
+  }
+  return {
+    key:t.key, min:[Math.max(0,t.x0-1),0,Math.max(0,t.z0-1)],
+    max:[Math.min(t.X,t.x1+1),Y,Math.min(t.Z,t.z1+1)],
+    positions:points.slice(0,3*nPoints), normals:gradients.slice(0,3*nPoints),
+    indices:faces.slice(0,nFaces)
+  };
+}
+
+// Incremental, append-only input. Build a fresh gallery after changing worlds
+// or seeking backwards. Returned typed arrays are independent of the scratch
+// buffers, so callers can queue uploads or retain older snapshots.
+function createGallery({compact=false}={}){
+  const scale=compact?1:10;
+  const X=HABITAT.width*scale, Z=HABITAT.gelHeight*scale;
+  let count=0;
+  const tiles=new Map();
+  function update(cuts){
+    if(!Array.isArray(cuts)||cuts.length<count)throw new RangeError('Expected an append-only array of cuts');
+    if(cuts.length===count)return [];
+    for(let i=count;i<cuts.length;i++)validateCut(cuts[i]);
+    const dirty=new Set();
+    for(;count<cuts.length;count++){
+      const cut=cuts[count];
+      const {x,y,z,r}=cut;
+      if(x+r<0||x-r>X||y+r<0||y-r>Y||z+r<0||z-r>Z)continue;
+      // Two samples beyond a tile's last cell contribute to the gradient,
+      // and the SDF band extends two more millimetres around a cut.
+      const pad=r+4;
+      const a=Math.max(0,Math.floor((x-pad)/TILE)), b=Math.floor(Math.min(X,x+pad)/TILE);
+      const c=Math.max(0,Math.floor((z-pad)/TILE)), d=Math.floor(Math.min(Z,z+pad)/TILE);
+      for(let iz=c;iz<=d;iz++)for(let ix=a;ix<=b;ix++){
+        const key=ix+':'+iz;
+        let t=tiles.get(key);
+        if(!t){
+          const x0=ix*TILE,z0=iz*TILE;
+          t={key,X,Z,x0,x1:Math.min(X,x0+TILE-1),z0,z1:Math.min(Z,z0+TILE-1),spheres:[],visible:false};
+          tiles.set(key,t);
+        }
+        t.spheres.push(cut);
+        dirty.add(t);
+      }
+    }
+    const changed=[];
+    for(const t of dirty){
+      const chunk=rebuild(t);
+      // An empty replacement removes a surface that a later cut swallowed.
+      if(chunk.indices.length||t.visible)changed.push(chunk);
+      t.visible=chunk.indices.length>0;
+    }
+    return changed;
+  }
+  return {update};
+}
+
+return {createGallery};
+})();
+// src/habitat/renderer.mjs
+const __antModule6=(()=>{
+
+const {screenVertex,tankFragment,sphereVertex,sphereFragment,surfaceVertex,surfaceFragment} = __antModule7;
+
+const {poseAnt,poseBrood} = __antModule8;
+
+const {tunnelMesh} = __antModule9;
+
+const {createGallery} = __antModule10;
+
+const {frame,project} = __antModule5;
+
+function program(gl,vs,fs){
+  const p=gl.createProgram();
+  for(const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+    const s=gl.createShader(type);
+    gl.shaderSource(s,source);
+    gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p,s);
+    gl.deleteShader(s);
+  }
+  gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+  const loc={};
+  const pileCount=gl.getUniformLocation(p,'pileCount');
+  for(const name of ['eye','forward','right','up','focal','resolution','daylight','layer','workerCount','workers[0]','lidOpen','factor','chamber'])loc[name]=gl.getUniformLocation(p,name);
+  return (f,day,layer=0)=>{
+    gl.useProgram(p);
+    for(const k of ['eye','forward','right','up'])gl.uniform3fv(loc[k],f[k]);
+    gl.uniform2f(loc.resolution,f.w,f.h);
+    gl.uniform1f(loc.focal,f.focal);
+    gl.uniform1f(loc.factor,f.factor);
+    gl.uniform3fv(loc.chamber,f.chamber);
+    gl.uniform1f(loc.daylight,day);
+    gl.uniform1i(loc.layer,layer);
+    gl.uniform1i(loc.lidOpen,f.lidOpen?1:0);
+    gl.uniform1i(pileCount,f.pileCount);
+    gl.uniform1i(loc.workerCount,f.count);
+    gl.uniform3fv(loc['workers[0]'],f.workers);
+  };
+}
+function attribute(gl,index,buffer,size=3,stride=0,offset=0,divisor=0){
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  gl.enableVertexAttribArray(index);
+  gl.vertexAttribPointer(index,size,gl.FLOAT,false,stride*4,offset*4);
+  gl.vertexAttribDivisor(index,divisor);
+}
+function mesh(gl,sides,instances){
+  const vao=gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const positions=[],indices=[];
+  const rows=sides/2;
+  for(let v=0;v<=rows;v++){
+    const t=v*Math.PI/rows;
+    for(let u=0;u<sides;u++){
+      const a=u*2*Math.PI/sides;
+      positions.push(Math.sin(t)*Math.cos(a),Math.sin(t)*Math.sin(a),Math.cos(t));
+      const i=v*sides+u,j=v*sides+(u+1)%sides;
+      if(v<rows)indices.push(i,i+sides,j,j,i+sides,j+sides);
+    }
+  }
+  attribute(gl,0,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(positions),gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+  for(let j=0;j<5;j++)attribute(gl,j+1,instances,j===4?4:3,16,3*j,1);
+  return (data)=>{
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER,instances);
+    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STREAM_DRAW);
+    gl.drawElementsInstanced(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0,data.length/16);
+  };
+}
+function tunnel(gl){
+  const vao=gl.createVertexArray(), pos=gl.createBuffer(), normals=gl.createBuffer(), ids=gl.createBuffer();
+  gl.bindVertexArray(vao);
+  attribute(gl,0,pos);attribute(gl,1,normals);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ids);
+  let world, count=-1, length=0;
+  return w=>{
+    gl.bindVertexArray(vao);
+    if(w!==world||count!==w.cuts.length){
+      const data=tunnelMesh(w.cuts);
+      gl.bindBuffer(gl.ARRAY_BUFFER,pos);
+      gl.bufferData(gl.ARRAY_BUFFER,data.positions,gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER,normals);
+      gl.bufferData(gl.ARRAY_BUFFER,data.normals,gl.DYNAMIC_DRAW);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,data.indices,gl.DYNAMIC_DRAW);
+      length=data.indices.length;
+      world=w;count=w.cuts.length;
+    }
+    gl.drawElements(gl.TRIANGLES,length,gl.UNSIGNED_INT,0);
+  };
+}
+function galleryRenderer(gl){
+  let gallery,source,count=0;
+  const buffers=new Map();
+  function clear(){
+    for(const chunk of buffers.values()){
+      gl.deleteVertexArray(chunk.vao);
+      for(const b of chunk.arrays)gl.deleteBuffer(b);
+    }
+    buffers.clear();gallery=null;source=null;count=0;
+  }
+  function draw(w,f){
+    const base=w.historySource||w;
+    if(source!==base||count>w.cuts.length){
+      clear();source=base;gallery=createGallery({compact:w.version===3});
+    }
+    if(count!==w.cuts.length){
+      for(const part of gallery.update(w.cuts)){
+        let chunk=buffers.get(part.key);
+        if(!chunk){
+          const vao=gl.createVertexArray(),arrays=[gl.createBuffer(),gl.createBuffer(),gl.createBuffer()];
+          gl.bindVertexArray(vao);
+          attribute(gl,0,arrays[0]);attribute(gl,1,arrays[1]);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,arrays[2]);
+          chunk={vao,arrays};buffers.set(part.key,chunk);
+        }
+        gl.bindVertexArray(chunk.vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER,chunk.arrays[0]);
+        gl.bufferData(gl.ARRAY_BUFFER,part.positions,gl.DYNAMIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER,chunk.arrays[1]);
+        gl.bufferData(gl.ARRAY_BUFFER,part.normals,gl.DYNAMIC_DRAW);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,part.indices,gl.DYNAMIC_DRAW);
+        chunk.length=part.indices.length;
+        if(part.min && part.max){
+          const mid=part.min.map((a,i)=>(a+part.max[i])*.5);
+          chunk.center={x:mid[0],y:mid[1],z:mid[2]};
+          chunk.radius=Math.hypot(...part.min.map((a,i)=>mid[i]-a));
+        }
+      }
+      count=w.cuts.length;
+    }
+    for(const chunk of buffers.values()){
+      if(!chunk.length)continue;
+      if(chunk.center){
+        const p=project(f,chunk.center),r=chunk.radius*p.scale*1.35;
+        if(p.x<-r||p.y<-r||p.x>f.w+r||p.y>f.h+r)continue;
+      }
+      gl.bindVertexArray(chunk.vao);
+      gl.drawElements(gl.TRIANGLES,chunk.length,gl.UNSIGNED_INT,0);
+    }
+  }
+  return {draw,clear};
+}
+function samples(large=false){
+  let n=8369;
+  const rand=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296);
+  const result=[];
+  for(let i=0;i<(large?3600:470);i++){
+    const x=rand()*(large?1699:169)+.5,y=.5+rand()*29,z=.5+rand()*(large?1059:105);
+    const r=(.045+Math.pow(rand(),5)*.43)*(large?1.8:1);
+    result.push(x,y,z,r,0,0,0,r,0,0,0,r,.5,.8,1,-1);
+  }
+  return new Float32Array(result);
+}
+function makeRenderer(canvas){
+  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:true});
+  if(!gl)throw Error('WebGL 2를 사용할 수 없습니다. 하드웨어 가속이 켜진 Chrome이나 Edge에서 열어주세요.');
+  const drawTank=program(gl,screenVertex,tankFragment);
+  const drawWalls=program(gl,surfaceVertex,surfaceFragment);
+  const drawSpheres=program(gl,sphereVertex,sphereFragment);
+  const drawMesh=tunnel(gl),queenMesh=galleryRenderer(gl);
+  const instances=gl.createBuffer();
+  const small=mesh(gl,10,instances), big=mesh(gl,28,instances), even=mesh(gl,16,instances);
+  const bubbles=samples(), micro=samples(true);
+  let antData=new Float32Array(220*36*16);
+  let used=0;
+  function emit(x,y,z,ax,ay,az,bx,by,bz,cx,cy,cz,r,g,b,s){
+    if(used===antData.length){
+      const larger=new Float32Array(used*2);larger.set(antData);antData=larger;
+    }
+    antData[used++]=x;antData[used++]=y;antData[used++]=z;
+    antData[used++]=ax;antData[used++]=ay;antData[used++]=az;
+    antData[used++]=bx;antData[used++]=by;antData[used++]=bz;
+    antData[used++]=cx;antData[used++]=cy;antData[used++]=cz;
+    antData[used++]=r;antData[used++]=g;antData[used++]=b;antData[used++]=s;
+  }
+  // The spatial layout comes from the colony. Vary the cut and the tilt,
+  // keeping each piece stable across camera moves and saved games.
+  function chip(x,y,z,r,i){
+    const turn=i*2.39996,tilt=.27*Math.sin(i*7.3+.6);
+    const c=Math.cos(turn),s=Math.sin(turn),a=Math.cos(tilt),b=Math.sin(tilt);
+    const rx=r*(1.04+.06*s),ry=r*(1.01-.07*s),rz=r*(.98+.07*c);
+    emit(x,y,z, c*rx,s*rx,0, -s*a*ry,c*a*ry,b*ry, s*b*rz,-c*b*rz,a*rz, .15,.83,.99,-2);
+  }
+  const workers=new Float32Array(90);
+  function render(w,cam,day,eco=false,lidOpen=false){
+    const dpr=eco?.85:Math.min(2,devicePixelRatio||1);
+    const width=Math.max(1,Math.round(canvas.clientWidth*dpr)),height=Math.max(1,Math.round(canvas.clientHeight*dpr));
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+    const f=frame(cam,width,height);
+    const large=w.version===2, family=large||w.version===3;
+    f.chamber=family&&w.nest&&w.cuts.length?[w.nest.x,w.nest.y,w.nest.z]:[-4000,0,0];
+    f.count=0;f.workers=workers;f.lidOpen=lidOpen;
+    f.pileCount=w.version===3?w.pellets.length:0;
+    for(const ant of w.ants){
+      if(family&&!ant.queen){
+        const p=project(f,ant),r=p.scale*8;
+        if(p.x<-r||p.y<-r||p.x>width+r||p.y>height+r)continue;
+      }
+      const i=3*f.count++;
+      workers[i]=ant.x;workers[i+1]=ant.y;workers[i+2]=ant.z;
+      if(f.count===30)break;
+    }
+    gl.viewport(0,0,width,height);
+    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.bindVertexArray(null);drawTank(f,day);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    drawWalls(f,day);
+    if(family)queenMesh.draw(w,f);else {queenMesh.clear();drawMesh(w);}
+    drawSpheres(f,day);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);small(large?micro:bubbles);
+    gl.disable(gl.BLEND);gl.depthMask(true);
+    used=0;
+    const hi=f.scale>12;
+    for(const [i,p] of w.pellets.entries()){
+      const r=p.r??(.71+Math.min(.38,p.amount*.0023));
+      chip(p.x,p.y,p.z,r,i);
+    }
+    if(used)(hi?even:small)(antData.subarray(0,used));
+    used=0;
+    // A compact pile beside the feeding spot represents the food supply.
+    // The precise amount is recorded in the ledger, including at high speed.
+    if(family&&w.food>0&&f.scale>1){
+      let i=0;
+      for(let n=4;n>0;n--)for(let j=0;j<n*n&&i<w.food;j++,i++){
+        const x=w.nest.x+(j%n-(n-1)*.5)*1.46;
+        const y=18+(Math.floor(j/n)-(n-1)*.5)*1.46;
+        chip(x,y,w.nest.z+7.4+(4-n)*1.06,.77,i);
+      }
+    }
+    for(const a of w.ants){
+      const p=project(f,a),r=p.scale*(a.queen?10:6);
+      if(p.x<-r||p.y<-r||p.x>width+r||p.y>height+r)continue;
+      poseAnt(large?{...a,gelTop:1060}:a,w.tick,emit,hi||a.queen);
+    }
+    for(const b of w.brood||[]){
+      const p=project(f,b),r=p.scale*4;
+      if(p.x<-r||p.y<-r||p.x>width+r||p.y>height+r)continue;
+      poseBrood(b,w.tick,emit,hi);
+    }
+    if(used)(hi?big:eco||f.scale<3?small:even)(antData.subarray(0,used));
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.bindVertexArray(null);drawTank(f,day,1);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.disable(gl.BLEND);
+  }
+  return render;
+}
+
+return {makeRenderer};
+})();
+// src/experience/sound.mjs
+const __antModule11=(()=>{
+// Small, non-looping foley samples. No microphone, downloads or simulation RNG.
+function sample(ctx, kind, random) {
+  const knock = kind==='tap', dig = kind==='dig', step = kind==='step';
+  const seconds = knock ? .16 : dig ? .115 : step ? .033 : .071;
+  const rate = ctx.sampleRate;
+  const sound = ctx.createBuffer(1, Math.ceil(seconds*rate), rate);
+  const data = sound.getChannelData(0);
+  const pitch = (knock ? 372 : 264) * (.94+.12*random());
+  const damp = 1-Math.exp(-2*Math.PI*(step ? 2330 : dig ? 1450 : 805)/rate);
+  let low=0, air=0;
+  for(let i=0;i<data.length;i++){
+    const t=i/rate, u=t/seconds;
+    low += damp * (random()*2-1-low);
+    air += damp * (low-air);
+    // Two soft grains as the jaws close. Shorter, rounder impacts for gel.
+    const attack = 1-Math.exp(-1100*t);
+    const envelope = attack * (1-u)**2;
+    const phase = 2*Math.PI*pitch*t;
+    const grains = dig ? 1+1.5*Math.exp(-(((u-.41)/.135)**2)) : 1;
+    const ring = knock ? (.52*Math.sin(phase)+.19*Math.sin(phase*2.41))*Math.exp(-25*t)
+      : !dig && !step ? .28*Math.sin(phase)*Math.exp(-65*t) : 0;
+    data[i]=envelope*(air*grains+ring)*(step ? .16 : knock ? .65 : .85);
+  }
+  return sound;
+}
+
+function makeSound(){
+  let ctx, bus, bank, starting, shutdown;
+  let enabled=false, audible=false, current=null;
+  let cuts=0, deposits=0, subject=null, nextFoot=0;
+  let nextDig=0, nextDrop=0, nextStep=0, nextTap=0;
+  let rnd=8191;
+  function random(){
+    rnd=(Math.imul(1664525,rnd)+1013904223)>>>0;
+    return rnd/4294967296;
+  }
+  function fade(on){
+    if (audible===on) return;
+    audible=on;
+    bus.gain.setTargetAtTime(on ? .085 : 0,ctx.currentTime,on ? .026 : .012);
+  }
+  function release(){
+    const old=ctx;
+    ctx=bus=bank=current=null;
+    if(old) old.close().catch(()=>{});
+  }
+  async function start(){
+    clearTimeout(shutdown);
+    const Audio=globalThis.AudioContext || globalThis.webkitAudioContext;
+    if(!Audio) return false;
+    try {
+      if(!ctx || ctx.state==='closed'){
+        ctx=new Audio();
+        bus=ctx.createGain();
+        bus.gain.value=0;
+        bus.connect(ctx.destination);
+        bank={};
+        for(const kind of ['dig','drop','step','tap']){
+          bank[kind]=Array.from({length:4},()=>sample(ctx,kind,random));
+        }
+      }
+      await ctx.resume();
+      current=null;
+      nextDig=nextDrop=nextStep=nextTap=0;
+      enabled=true;
+      return true;
+    } catch {
+      release();
+      return false;
+    }
+  }
+  async function toggle(){
+    if(starting) return starting;
+    if(enabled){
+      enabled=false;
+      fade(false);
+      shutdown=setTimeout(release,110);
+      return false;
+    }
+    starting=start();
+    try { return await starting; }
+    finally { starting=null; }
+  }
+  function play(kind){
+    const source=ctx.createBufferSource();
+    source.buffer=bank[kind][Math.floor(random()*4)];
+    source.playbackRate.value=.92+.16*random();
+    source.connect(bus);
+    source.onended=()=>source.disconnect();
+    source.start();
+  }
+  function update(w,cam,active){
+    if(!enabled) return;
+    fade(!!active);
+    if(!active){ current=null; return; }
+    const time=ctx.currentTime;
+    const follow=cam.mode==='queen'?w.ants[0]:cam.follow==null?null:w.ants.find(a=>a.id===cam.follow);
+    const arrivals=w.version===1?w.pellets.length:w.delivered+w.pellets.length;
+    // Never replay a backlog on load, unpause, tab focus or fast-forward.
+    if(current===w){
+      if(w.cuts.length>cuts && time>=nextDig){
+        play('dig');
+        nextDig=time+.12+.14*random();
+      }
+      if(arrivals>deposits && time>=nextDrop){
+        play('drop');
+        nextDrop=time+.115+.125*random();
+      }
+      if(follow && subject===follow.id && follow.distance>=nextFoot && time>=nextStep){
+        play('step');
+        nextFoot=follow.distance+2.5+4*random();
+        nextStep=time+.26;
+      }
+    }
+    if(follow && (subject!==follow.id || current!==w)) nextFoot=follow.distance+2;
+    subject=follow?.id;
+    current=w;
+    cuts=w.cuts.length;
+    deposits=arrivals;
+  }
+  function tap(){
+    if(!enabled || !audible || ctx.currentTime<nextTap) return;
+    play('tap');
+    nextTap=ctx.currentTime+.15;
+  }
+  return {toggle,update,tap};
+}
+
+return {makeSound};
+})();
+// src/core/founding.mjs
+const __antModule12=(()=>{
+// Queen-founded habitat. Distances are mm, the clock is 60 integer ticks/s.
+// Growth times, food units and walking speeds are observation-mode parameters,
+// not measurements of a species. A cut records a sphere, not its displaced mass.
+const HZ=60, MAX_TICK=2**42;
+const STARTER=17, BASE=24, GAP=14*HZ;
+const FOUNDING_CUT_LIMIT=5400;
+const FOUNDING_POPULATION=100; // includes the queen
+const COMPACT_CUT_LIMIT=190;
+const COMPACT_POPULATION=30;
+// The entrance, chamber, queen, brood and tunnel diameters keep the same mm
+// dimensions in both tanks. Restrict the small tank's branches and patrols.
+const LARGE={width:1700,height:1200,surface:1060,limit:FOUNDING_CUT_LIMIT,adults:FOUNDING_POPULATION,fronts:52};
+const SMALL={width:170,height:120,surface:106,limit:COMPACT_CUT_LIMIT,adults:COMPACT_POPULATION,fronts:8};
+function habitat(w){return w.version===3?SMALL:LARGE;}
+const STAGES=['egg','larva','pupa'];
+const DURATION=[18*HZ,26*HZ,18*HZ];
+const COTS=[[-8,-4],[3,-8],[8,-4],[-3,-8],[-3,-3],[3,-3]];
+const FANS=[-.46,1.14,-1.19,.33,-1.53,.77,1.52,-.83];
+function valid(x){if(!x)throw new RangeError('Invalid ANTWORKS founding data');}
+function integer(n,max=MAX_TICK){return Number.isSafeInteger(n)&&n>=0&&n<=max;}
+function random(w){
+  w.rng=(Math.imul(1664525,w.rng)+1013904223)>>>0;
+  return w.rng/4294967296;
+}
+function ant(id,p){
+  return {id,queen:id===1,x:p.x,y:p.y,z:p.z,dir:[1,0,0],distance:0,action:'rest',
+    load:0,until:0,motion:null,startledUntil:0,node:-1,trail:-1,route:[],bites:0,harvested:false};
+}
+function wait(w,a,action,ticks){
+  a.motion=null;
+  a.action=action;
+  a.until=w.tick+ticks;
+}
+function move(w,a,action,x,y,z,ticks){
+  const d=Math.hypot(x-a.x,y-a.y,z-a.z);
+  wait(w,a,action,ticks);
+  if(d<1e-7)return;
+  a.dir=[(x-a.x)/d,(y-a.y)/d,(z-a.z)/d];
+  a.motion={start:w.tick,ox:a.x,oy:a.y,oz:a.z,x,y,z,base:a.distance,d};
+}
+// Evaluate the same segment from its absolute clock for both frame-by-frame
+// and fast-forward execution. No accumulation of integration drift.
+function place(a,now){
+  const m=a.motion;
+  if(!m)return;
+  const u=Math.max(0,Math.min(1,(Math.max(now,a.startledUntil)-m.start)/(a.until-m.start)));
+  a.x=m.ox+(m.x-m.ox)*u;
+  a.y=m.oy+(m.y-m.oy)*u;
+  // Cross the level lip first, then climb the existing pile. Follow the
+  // same ramp on the way down instead of walking above the entrance.
+  if(a.haul==='approach'||a.haul==='return'){
+    const height=Math.max(m.oz,m.z)-107.3;
+    const x=Math.max(m.ox,m.x);
+    const v=Math.min(1,Math.max(0,(a.x-91)/(x-91)));
+    a.z=107.3+height*v*v*(3-2*v);
+  }else a.z=m.oz+(m.z-m.oz)*u;
+  a.distance=m.base+m.d*u;
+}
+function carve(w,x,y,z,r,parent){
+  w.cuts.push({x,y,z,r,parent,tick:w.tick});
+  return w.cuts.length-1;
+}
+function createFounding({seed=731}={}){
+  return start(2,seed);
+}
+function createCompact({seed=731}={}){
+  return start(3,seed);
+}
+function start(version,seed){
+  valid(integer(seed,0xffffffff));
+  const {width,surface}=habitat({version});
+  const q=ant(1,{x:width/2-13,y:15,z:surface+2});
+  const w={version,seed,rng:seed,tick:0,ants:[q],brood:[],cuts:[],pellets:[],
+    nest:{x:width/2,y:15,z:surface-48},energy:100,food:0,delivered:0,consumed:0,laid:0,nextLay:0,
+    phase:'search',fronts:[]};
+  if(version===3)w.solo=false; // Retain the v3 save format for older readers.
+  move(w,q,'explore',w.nest.x,15,surface+2,2*HZ);
+  return w;
+}
+
+function cot(w,n){
+  const [dx,dz]=COTS[n%COTS.length];
+  return {x:w.nest.x+dx,y:14,z:w.nest.z+dz};
+}
+function queen(w,q){
+  const HOME=w.nest;
+  const n=w.cuts.length;
+  if(n<STARTER){
+    w.phase='shaft';
+    if(q.action==='dig'){
+      const z=habitat(w).surface-n*3;
+      q.node=carve(w,HOME.x,15,z,6.2,n-1);
+      w.energy-=1;
+      move(w,q,'explore',HOME.x,15,z,21);
+    }else{
+      q.dir=[0,0,-1];
+      wait(w,q,'dig',45);
+    }
+    return;
+  }
+  if(n<=BASE){
+    w.phase='chamber';
+    if(q.action==='dig'){
+      const r=6.2+(n-STARTER+1)*(14.5-6.2)/8;
+      q.node=carve(w,HOME.x,15,HOME.z,r,n-1);
+      w.energy-=1;
+      if(n===BASE){
+        w.phase='nursery';
+        w.nextLay=w.tick;
+        // The queen's own chamber is the root of the worker network.
+        w.fronts.push({tip:BASE,angle:FANS[0],bend:0,owner:0});
+      }
+    }
+    if(n<BASE){
+      const angle=(n-STARTER+1)*1.37;
+      const x=HOME.x+Math.cos(angle)*4.3;
+      const z=HOME.z+Math.sin(angle)*4.3;
+      move(w,q,'dig',x,15,z,36);
+      return;
+    }
+  }
+  if(q.action==='lay'){
+    const p=cot(w,w.laid);
+    w.brood.push({...p,id:w.laid+2,stage:'egg',born:w.tick,since:w.tick,progress:0});
+    w.energy-=11;
+    w.laid++;
+    w.nextLay=w.tick+GAP;
+  }else if(q.action==='feed'){
+    w.food--;
+    w.consumed++;
+    w.energy+=14;
+  }
+  if(w.food>0&&w.energy<=86){
+    move(w,q,'feed',HOME.x,15,HOME.z+5,80);
+  }else if(w.laid<habitat(w).adults-1&&w.energy>=11&&w.tick>=w.nextLay){
+    const p=cot(w,w.laid);
+    // Keep the queen's abdomen near the clutch and the lower nursery visible.
+    move(w,q,'lay',p.x*.58+HOME.x*.42,15,p.z+7,150);
+  }else{
+    const duration=w.nextLay>w.tick?Math.min(180,w.nextLay-w.tick):180;
+    if(duration<60||q.action==='tend')wait(w,q,'rest',duration);
+    else{
+      const t=w.laid*1.7+w.tick*.002;
+      move(w,q,'tend',HOME.x+5.5*Math.sin(t),15,HOME.z+4.1+Math.cos(t)*2,duration);
+    }
+  }
+}
+
+function hatch(w){
+  for(let i=w.brood.length-1;i>=0;i--){
+    const b=w.brood[i],stage=STAGES.indexOf(b.stage);
+    if(w.tick-b.since<DURATION[stage])continue;
+    if(stage<2){
+      b.stage=STAGES[stage+1];b.since=w.tick;b.progress=0;
+    }else{
+      const worker=ant(b.id,b);
+      worker.node=BASE;
+      wait(w,worker,'rest',48);
+      w.ants.push(worker);
+      w.brood.splice(i,1);
+      w.phase='colony';
+    }
+  }
+}
+
+function assign(w,a){
+  if(w.cuts.length>=habitat(w).limit)return false;
+  let index=w.fronts.findIndex(t=>!t.owner);
+  if(index<0&&w.fronts.length<habitat(w).fronts){
+    const i=w.fronts.length;
+    const mother=w.fronts[Math.floor(random(w)*i)];
+    let tip=BASE;
+    let angle=FANS[i];
+    if(i>=FANS.length){
+      tip=mother.tip;
+      const rewind=6+Math.floor(random(w)*17);
+      for(let j=0;j<rewind&&tip>BASE&&w.cuts[tip].parent>BASE;j++)tip=w.cuts[tip].parent;
+      angle=mother.angle+(random(w)<.5?-1:1)*(.65+.55*random(w));
+    }
+    index=w.fronts.push({tip,angle,bend:0,owner:0})-1;
+  }
+  if(index<0)return false;
+  const front=w.fronts[index];
+  front.owner=a.id;
+  a.trail=index;
+  a.bites=w.version===3?5+Math.floor(4*random(w)):9+Math.floor(7*random(w));
+  a.harvested=false;
+  for(let step=front.tip;step>BASE;step=w.cuts[step].parent)a.route.push(step);
+  return true;
+}
+
+// Each sphere is joined to its parent. Reject an occupied forward face and
+// probe nearby angles, allowing a branch to bend around a neighbouring one.
+function extend(w,a){
+  const {width,surface}=habitat(w);
+  const front=w.fronts[a.trail],p=w.cuts[a.node];
+  const first=a.node===BASE;
+  const step=first?15.6:3.6;
+  front.bend=.79*front.bend+.135*(random(w)-.5);
+  const heading=front.angle+front.bend+.15*(random(w)-.5);
+  const y=Math.max(7.5,Math.min(22.5,p.y+.96*(random(w)-.5)+.04*(15-p.y)));
+  for(const shift of [0,.35,-.35,.72,-.72,1.2,-1.2,1.75,-1.75,2.3,-2.3]){
+    const angle=heading+shift;
+    const x=p.x+Math.sin(angle)*step,z=p.z-Math.cos(angle)*step;
+    if(x<9||x>width-9||z<9||z>surface-13)continue;
+    let blocked=false;
+    for(let i=w.cuts.length-1;i>=0;i--){
+      const prev=w.cuts[i];
+      if(i===a.node||i===p.parent||i<BASE)continue;
+      if(Math.abs(prev.x-x)>17||Math.abs(prev.z-z)>17)continue;
+      if((x-prev.x)**2+(y-prev.y)**2+(z-prev.z)**2<(prev.r+(w.version===3?1.8:.22))**2){
+        blocked=true;break;
+      }
+    }
+    if(blocked)continue;
+    front.angle=Math.atan2(Math.sin(angle),Math.cos(angle));
+    const r=random(w)<.035?7.25:4+.35*random(w);
+    front.tip=carve(w,x,y,z,r,a.node);
+    return true;
+  }
+  return false;
+}
+
+function travel(w,a,id,action){
+  const p=w.cuts[id];
+  // A mature colony patrols the same shafts in both directions. Give returning
+  // patrols the outbound lane and vary depth within each lane by worker ID.
+  const patrol=w.cuts.length>=habitat(w).limit&&a.trail<0&&!a.load;
+  const outward=w.cuts[a.node].parent===id;
+  const offset=patrol ? (outward?1:-1)*(.72+((a.id*37)%101)/85) : (a.load ? .82 : -.82);
+  const y=p.y+offset;
+  const d=Math.hypot(p.x-a.x,y-a.y,p.z-a.z);
+  const speed=15+(a.id%9)*.61;
+  a.node=id;
+  move(w,a,action,p.x,y,p.z,Math.max(1,Math.ceil(HZ*d/speed)));
+}
+function returnHome(w,a){
+  if(a.trail>=0){
+    if(a.harvested)a.load=1;
+    w.fronts[a.trail].owner=0;
+    a.trail=-1;
+  }
+  if(a.node>BASE)travel(w,a,w.cuts[a.node].parent,a.load?'carry':'explore');
+  else if(a.load)wait(w,a,'drop',36);
+  else rest(w,a);
+}
+function rest(w,a){
+  const HOME=w.nest;
+  if(w.cuts.length===habitat(w).limit&&a.id<=3){
+    // The first two workers tend opposite sides of the nursery.
+    const sign=a.id===2?-1:1;
+    move(w,a,'tend',HOME.x+sign*(7+2.4*random(w)),16,HOME.z-7+6*random(w),100);
+    return;
+  }
+  const angle=a.id*2.4+w.tick*.003;
+  const d=5+random(w)*3;
+  move(w,a,'tend',HOME.x+Math.cos(angle)*d,16,HOME.z+2+Math.sin(angle)*4,66);
+}
+// Once excavation stops, distribute workers along the existing galleries.
+// Choose a well-separated patrol point and never shortcut across uncut gel.
+function pickBeat(w){
+  let best=0,score=-Infinity;
+  for(let i=0;i<64;i++){
+    const id=BASE+1+Math.floor(random(w)*(w.cuts.length-BASE-1));
+    const p=w.cuts[id];
+    let clearance=Math.hypot(p.x-w.nest.x,p.z-w.nest.z)-(w.version===3?20:78);
+    for(const other of w.ants)if(other.beat){
+      const q=w.cuts[other.beat];
+      clearance=Math.min(clearance,Math.hypot(p.x-q.x,p.z-q.z));
+      if(clearance<=score)break;
+    }
+    if(clearance>score){best=id;score=clearance;}
+  }
+  return best;
+}
+function turnaround(w,a){
+  let id=a.beat;
+  const steps=w.version===3?2+a.id%4:9+a.id%8;
+  for(let j=0;j<steps&&w.cuts[id].parent>BASE;j++)id=w.cuts[id].parent;
+  return id;
+}
+function patrol(w,a){
+  const inner=turnaround(w,a);
+  if(a.action==='rest'){
+    if(a.node===a.beat){
+      travel(w,a,w.cuts[a.node].parent,'explore');return;
+    }
+    for(let i=a.beat;i!==a.node;i=w.cuts[i].parent)a.route.push(i);
+  }
+  if(a.route.length)travel(w,a,a.route.pop(),'explore');
+  else if(a.node===a.beat||a.node===inner)wait(w,a,'rest',75+Math.floor(random(w)*155));
+  else travel(w,a,w.cuts[a.node].parent,'explore');
+}
+
+// Excavated gel is brought back in batches. Each delivery can supply up to
+// two pieces, subject to how much gallery was actually cut. Nutrition remains
+// a separate ledger. The shaft and queen's chamber do not contribute.
+function spoilCount(w){
+  if(w.version!==3)return 0;
+  const cuts=Math.max(0,w.cuts.length-BASE-1);
+  return Math.min(w.delivered*2,Math.floor(cuts*30/(COMPACT_CUT_LIMIT-BASE-1)));
+}
+// Fill from the far side towards the shaft, then rest each successive layer
+// on four pieces below. The 4×4, 3×3, 2×2 and 1×1 layers fit below the lid.
+function stackPoint(index){
+  let side=4;
+  while(side>1&&index>=side*side){index-=side*side;side--;}
+  const r=1.3;
+  return {x:100+(side-1-2*Math.floor(index/side))*r,y:15+(2*(index%side)-side+1)*r,
+    z:SMALL.surface+r+(4-side)*Math.SQRT2*r,r};
+}
+const HAUL_ACTION={pickup:'carry',climb:'carry',approach:'carry',drop:'drop',return:'explore',descend:'explore'};
+function haul(w,a){
+  const h=w.nest,top=SMALL.surface+1.3;
+  switch(a.haul){
+    case undefined:
+      a.load=1;a.harvested=true;
+      a.haul='pickup';
+      move(w,a,'carry',h.x,h.y,h.z,30);
+      break;
+    case 'pickup':
+      a.haul='climb';
+      move(w,a,'carry',h.x,h.y,top,180);
+      break;
+    case 'climb':{
+      const p=stackPoint(w.pellets.length);
+      a.haul='approach';
+      move(w,a,'carry',p.x-3.6,p.y,p.z,64);
+      break;
+    }
+    case 'approach':
+      a.dir=[1,0,0];
+      a.haul='drop';
+      wait(w,a,'drop',45);
+      break;
+    case 'drop':
+      w.pellets.push({...stackPoint(w.pellets.length),tick:w.tick,id:a.id});
+      a.load=0;a.harvested=false;
+      a.haul='return';
+      move(w,a,'explore',h.x,h.y,top,64);
+      break;
+    case 'return':
+      a.haul='descend';
+      move(w,a,'explore',h.x,h.y,h.z,180);
+      break;
+    case 'descend':
+      delete a.haul;
+      rest(w,a);
+  }
+}
+function worker(w,a){
+  if(a.haul){haul(w,a);return;}
+  if(a.beat){patrol(w,a);return;}
+  if(a.action==='drop'){
+    w.food+=a.load;
+    w.delivered+=a.load;
+    a.load=0;
+    a.harvested=false;
+    rest(w,a);return;
+  }
+  if(a.action==='tend'){
+    wait(w,a,'rest',120+Math.floor(random(w)*200));return;
+  }
+  if(a.action==='rest'){
+    // Keep the first two workers supplying the queen until a third hatches.
+    // One courier reserves the next position for the whole round trip.
+    if(w.ants.length>=4&&w.pellets.length<spoilCount(w)&&!w.ants.some(b=>b.haul)){
+      haul(w,a);return;
+    }
+    if(w.cuts.length===habitat(w).limit){
+      if(a.id<=3){rest(w,a);return;}
+      const beat=pickBeat(w);
+      if(w.cuts[beat].parent>BASE){
+        a.beat=beat;patrol(w,a);return;
+      }
+    }
+    if(!assign(w,a)){
+      // Alternate between patrolling a gallery and resting there when all
+      // cutting faces are occupied or the sculpture budget has been reached.
+      const frontier=w.fronts[Math.floor(random(w)*w.fronts.length)];
+      for(let i=frontier.tip;i>BASE;i=w.cuts[i].parent)a.route.push(i);
+    }
+  }
+  if(a.action==='dig'&&a.trail>=0&&w.cuts.length<habitat(w).limit){
+    if(extend(w,a)){
+      a.harvested=true;
+      a.bites--;
+      if(!a.bites)a.load=1;
+      travel(w,a,w.fronts[a.trail].tip,a.load?'carry':'explore');
+      return;
+    }
+    const front=w.fronts[a.trail];
+    // A blocked face contributes no nutrients. Put the next attempt on
+    // an established side gallery instead of looping around the nursery.
+    front.tip=BASE+1+Math.floor(random(w)*(w.cuts.length-BASE-1));
+    const p=w.cuts[front.tip],parent=w.cuts[p.parent];
+    front.angle=Math.atan2(p.x-parent.x,parent.z-p.z)+(random(w)<.5?-1:1)*1.15;
+    front.bend=0;
+  }
+  if(a.route.length){
+    travel(w,a,a.route.pop(),'explore');
+  }else if(a.trail>=0&&a.action!=='dig'&&!a.load&&w.cuts.length<habitat(w).limit){
+    const angle=w.fronts[a.trail].angle;
+    a.dir=[Math.sin(angle),0,-Math.cos(angle)];
+    wait(w,a,'dig',45+Math.floor(42*random(w)));
+  }else returnHome(w,a);
+}
+
+// Advance directly to the next event. The exact tick of a birth, bite or
+// delivery does not depend on the rendering frame rate or acceleration.
+function advanceFounding(w,ticks=1){
+  valid(integer(ticks)&&integer(w.tick+ticks));
+  const end=w.tick+ticks;
+  while(w.tick<end){
+    let next=end;
+    for(const a of w.ants)next=Math.min(next,a.until);
+    for(const b of w.brood)next=Math.min(next,b.since+DURATION[STAGES.indexOf(b.stage)]);
+    valid(next>w.tick);
+    w.tick=next;
+    for(const a of w.ants)if(a.until===next){
+      place(a,next);
+      if(a.queen)queen(w,a);
+      else worker(w,a);
+    }
+    hatch(w);
+  }
+  for(const a of w.ants)place(a,w.tick);
+  for(const b of w.brood)b.progress=(w.tick-b.since)/DURATION[STAGES.indexOf(b.stage)];
+  return w;
+}
+
+function tapFounding(w,x,z){
+  const {width,height}=habitat(w);
+  valid(Number.isFinite(x)&&Number.isFinite(z)&&x>=0&&x<=width&&z>=0&&z<=height);
+  let affected=0;
+  for(const a of w.ants){
+    const d=Math.hypot(a.x-x,a.z-z,a.y*.55);
+    if(d>=52)continue;
+    const until=w.tick+Math.round(22+(1-d/52)*68);
+    const delay=Math.max(0,until-Math.max(w.tick,a.startledUntil));
+    a.startledUntil=Math.max(a.startledUntil,until);
+    a.until+=delay;
+    if(a.motion)a.motion.start+=delay;
+    affected++;
+  }
+  return affected;
+}
+function saveFounding(w){return JSON.stringify(w);}
+
+const actions=['explore','dig','rest','carry','drop','lay','feed','tend'];
+function loadFounding(str){
+  valid(typeof str==='string'&&str.length<=16000000);
+  const w=JSON.parse(str);
+  valid(w&&((w.version===2&&w.solo===undefined)||(w.version===3&&typeof w.solo==='boolean')));
+  const {width,surface,limit,adults,fronts}=habitat(w);
+  const point=(p,maxZ=surface+2)=>p&&[p.x,p.y,p.z].every(Number.isFinite)&&p.x>=0&&p.x<=width&&
+    p.y>=0&&p.y<=30&&p.z>=0&&p.z<=maxZ;
+  valid(integer(w.seed,0xffffffff)&&integer(w.rng,0xffffffff)&&
+    integer(w.tick)&&integer(w.nextLay)&&integer(w.laid,adults-1)&&
+    Array.isArray(w.cuts)&&w.cuts.length<=limit&&Array.isArray(w.ants)&&
+    Array.isArray(w.pellets)&&Array.isArray(w.fronts)&&w.fronts.length<=fronts&&
+    Array.isArray(w.brood)&&w.brood.length<=COTS.length&&w.ants.length>=1&&
+    w.ants.length+w.brood.length===w.laid+1&&point(w.nest)&&
+    w.nest.x===width/2&&w.nest.y===15&&w.nest.z===surface-48);
+  valid(integer(w.energy,100)&&integer(w.food)&&integer(w.delivered)&&integer(w.consumed)&&
+    w.delivered===w.food+w.consumed&&w.energy===100-Math.min(w.cuts.length,BASE+1)-11*w.laid+14*w.consumed);
+  valid(w.pellets.length<=spoilCount(w));
+  for(const [i,p] of w.pellets.entries()){
+    const pos=stackPoint(i);
+    const cut=BASE+Math.ceil((i+1)*(COMPACT_CUT_LIMIT-BASE-1)/30);
+    valid(p&&['x','y','z','r'].every(k=>p[k]===pos[k])&&integer(p.id,w.ants.length)&&p.id>1&&
+      integer(p.tick,w.tick)&&p.tick>w.cuts[cut]?.tick&&(!i||p.tick>w.pellets[i-1].tick));
+  }
+  const ready=w.cuts.length>BASE;
+  valid(ready===!!w.fronts.length&&(!w.laid||ready)&&
+    ['search','shaft','chamber','nursery','colony'].includes(w.phase));
+  if(w.solo)valid(!w.laid&&!w.delivered&&!w.consumed&&w.cuts.length<=BASE+1&&
+    w.phase!=='colony'&&(!ready||w.phase==='nursery')&&
+    ['explore','dig','rest'].includes(w.ants[0].action));
+  for(const [i,c] of w.cuts.entries()){
+    valid(point(c)&&integer(c.tick,w.tick)&&(!i||c.tick>=w.cuts[i-1].tick));
+    if(i<=BASE){
+      valid(c.parent===i-1&&c.x===w.nest.x&&c.y===15&&c.z===Math.max(w.nest.z,surface-i*3)&&
+        c.r===(i<STARTER?6.2:6.2+(i-STARTER+1)*(14.5-6.2)/8));
+    }else{
+      valid(integer(c.parent,i-1)&&c.parent>=BASE&&Number.isFinite(c.r)&&c.r>=4&&c.r<=7.25);
+      if(w.version===3)valid(c.x>=9&&c.x<=width-9&&c.y>=7.5&&c.y<=22.5&&c.z>=9&&c.z<=surface-13);
+      const p=w.cuts[c.parent];
+      valid(Math.hypot(c.x-p.x,c.y-p.y,c.z-p.z)<p.r+c.r);
+    }
+  }
+  const node=id=>integer(id,w.cuts.length-1)&&id>=BASE;
+  for(const [i,front] of w.fronts.entries()){
+    valid(node(front.tip)&&integer(front.owner,w.ants.length)&&Number.isFinite(front.angle)&&
+      Number.isFinite(front.bend)&&(!front.owner||w.ants[front.owner-1]?.trail===i));
+  }
+  let hauling=false;
+  for(const [i,a] of w.ants.entries()){
+    let maxZ=surface+2;
+    if(a?.haul!==undefined){
+      valid(!hauling&&w.version===3&&w.ants.length>=4&&i>0&&a.node===BASE&&a.trail===-1&&
+        a.beat===undefined&&a.route?.length===0&&typeof a.haul==='string'&&
+        HAUL_ACTION[a.haul]===a.action&&a.harvested===!!a.load);
+      const index=w.pellets.length-(a.load?0:1);
+      valid(index>=0&&index<spoilCount(w)&&(a.load||w.pellets[index].id===a.id));
+      const p=stackPoint(index);
+      maxZ=p.z;
+      if(a.haul==='drop')valid(!a.motion&&a.x===p.x-3.6&&a.y===p.y&&a.z===p.z);
+      else if(a.haul==='approach')valid(a.motion?.x===p.x-3.6&&a.motion.y===p.y&&a.motion.z===p.z&&
+        a.motion.ox===w.nest.x&&a.motion.oy===w.nest.y&&a.motion.oz===surface+1.3);
+      else if(a.haul!=='pickup')valid(a.motion?.x===w.nest.x&&a.motion.y===w.nest.y&&
+        a.motion.z===(a.haul==='descend'?w.nest.z:surface+1.3));
+      if(a.haul==='return')valid(a.motion.ox===p.x-3.6&&a.motion.oy===p.y&&a.motion.oz===p.z);
+      hauling=true;
+    }
+    valid(point(a,maxZ)&&a.id===i+1&&a.queen===(i===0)&&integer(a.until)&&
+      a.until>w.tick&&a.until-w.tick<10000&&integer(a.startledUntil,w.tick+90)&&
+      a.startledUntil<a.until&&integer(a.load,1)&&Number.isFinite(a.distance)&&a.distance>=0&&
+      Array.isArray(a.dir)&&a.dir.length===3&&a.dir.every(Number.isFinite)&&
+      Math.abs(Math.hypot(...a.dir)-1)<1e-6&&actions.includes(a.action)&&
+      integer(a.bites,15)&&Array.isArray(a.route)&&a.route.length<=w.cuts.length&&a.route.every(node));
+    valid(typeof a.harvested==='boolean'&&(!a.load||a.harvested));
+    if(i===0)valid(a.trail===-1&&!a.load&&a.node===Math.min(BASE,w.cuts.length-1)&&
+      (!ready||!['dig','explore','carry','drop'].includes(a.action)||(w.version===3&&!w.laid&&a.action==='explore'))&&
+      (ready||['dig','explore'].includes(a.action))&&
+      (a.action!=='feed'||(w.food&&w.energy<=86))&&
+      (a.action!=='lay'||(w.energy>=11&&w.laid<adults-1)));
+    else {
+      valid(node(a.node)&&!['feed','lay'].includes(a.action)&&
+        (a.trail===-1||(integer(a.trail)&&w.fronts[a.trail]?.owner===a.id))&&
+        (a.action!=='dig'||(a.trail>=0&&a.bites>0&&w.fronts[a.trail].tip===a.node))&&
+        (a.load===1)===(a.action==='drop'||a.action==='carry'));
+      // Remaining waypoints are a stack of immediate child nodes. An existing
+      // node number on an unrelated branch would let an ant cross uncut gel.
+      valid(!a.route.length||a.action==='explore');
+      let end=a.node;
+      for(let j=a.route.length-1;j>=0;j--){
+        valid(w.cuts[a.route[j]].parent===end);
+        end=a.route[j];
+      }
+      if(a.trail>=0)valid(w.fronts[a.trail].tip===end&&['explore','dig','carry'].includes(a.action));
+      if(a.beat!==undefined){
+        valid(w.cuts.length===limit&&a.id>3&&node(a.beat)&&
+          w.cuts[a.beat].parent>BASE&&a.trail===-1&&['rest','explore'].includes(a.action));
+        const inner=turnaround(w,a);
+        if(a.route.length)valid(end===a.beat);
+        else {
+          let p=a.beat;
+          while(p!==inner&&p!==a.node)p=w.cuts[p].parent;
+          valid(p===a.node&&(a.action!=='rest'||p===inner||p===a.beat));
+        }
+      }else if(['tend','rest','drop'].includes(a.action))valid(a.node===BASE);
+    }
+    if(a.motion!==null){
+      const m=a.motion;
+      valid(point(m,maxZ)&&point({x:m.ox,y:m.oy,z:m.oz},maxZ)&&integer(m.start,Math.max(w.tick,a.startledUntil))&&
+        Number.isFinite(m.base)&&m.base>=0&&Number.isFinite(m.d)&&m.d>0&&m.d<60&&
+        Math.abs(Math.hypot(m.x-m.ox,m.y-m.oy,m.z-m.oz)-m.d)<1e-6);
+      const check={...a};
+      place(check,w.tick);
+      valid(['x','y','z','distance'].every(k=>a[k]===check[k]));
+    }
+  }
+  for(const [i,b] of w.brood.entries()){
+    const s=STAGES.indexOf(b.stage);
+    valid(point(b)&&s>=0&&b.id===w.ants.length+i+1&&integer(b.born,w.tick)&&
+      integer(b.since,w.tick)&&b.since===b.born+DURATION.slice(0,s).reduce((x,y)=>x+y,0)&&
+      b.progress===(w.tick-b.since)/DURATION[s]&&b.progress<1);
+    if(i>0)valid(b.born-w.brood[i-1].born>=GAP+150);
+    const p=cot(w,b.id-2);
+    valid(p.x===b.x&&p.y===b.y&&p.z===b.z);
+  }
+  // Upgrade validated 0.3 solo saves in place. Finish any digging or tap
+  // reaction normally. Settled queens start laying from their current pose.
+  if(w.solo){
+    w.solo=false;
+    const q=w.ants[0];
+    if(ready&&q.startledUntil<=w.tick)queen(w,q);
+  }
+  return w;
+}
+
+return {FOUNDING_CUT_LIMIT,FOUNDING_POPULATION,COMPACT_CUT_LIMIT,COMPACT_POPULATION,createFounding,createCompact,advanceFounding,tapFounding,saveFounding,loadFounding};
+})();
+// src/experience/guide.mjs
+const __antModule14=(()=>{
+// Compact habitat director. Read the colony at its current tick. A glass
+// tap, a different seed or a restored save can shift every milestone.
+function guide(w){
+  if(w.version!==3)return {rate:1};
+  const queen=w.ants[0],n=w.ants.length,stack=w.pellets.length;
+  if(!w.laid){
+    if(queen.action==='lay')return {rate:1};
+    if(w.phase==='search')return {rate:1};
+    if(w.phase==='chamber')return {rate:2};
+    return {rate:3,line:'여왕이 젤을 파서 알을 돌볼 방을 만들어요.'};
+  }
+  if(n===1){
+    const first=w.brood[0];
+    const line={
+      egg:'여왕이 육아실에 하얀 알을 낳았어요.',
+      larva:'첫 알에서 작은 애벌레가 깨어났어요.',
+      pupa:'번데기 안에서 다리와 더듬이가 자라요.'
+    }[first.stage];
+    return w.tick-first.since<252?{rate:1,line}:{rate:first.progress>.9?1:9};
+  }
+  if(n===2&&!w.delivered){
+    if(w.ants[1].load)return {rate:1,line:'일개미가 젤을 물고 육아실로 돌아와요.'};
+    return {rate:2,line:'첫 일개미가 태어났어요. 여왕보다 몸집이 작아요.'};
+  }
+  if(!stack||stack===29){
+    const courier=w.ants.find(a=>a.haul);
+    if(courier)return {rate:1,line:stack?'젤 더미 맨 위에 한 조각을 더 올려요.':'파낸 젤을 굴 밖으로 나르고 있어요.',surface:true};
+  }
+  if((stack===1||stack===30)&&w.tick-w.pellets[stack-1].tick<120)return {rate:1,surface:true};
+  if(n===30)return {rate:1,line:'여왕과 일개미 스물아홉 마리가 함께 살아요.'};
+  if(stack>=4&&stack<=12)return {rate:12,line:'일개미들이 여러 갈래로 굴을 넓혀 가요.'};
+  return {rate:stack?18:6};
+}
+
+return {guide};
+})();
+// src/experience/family.mjs
+const __antModule13=(()=>{
+
+const {newCamera,frame,clamp} = __antModule5;
+
+const {guide} = __antModule14;
+
+// Titles, overview and camera follow read the colony. They never advance time.
+function stages(w){
+  const counts={egg:0,larva:0,pupa:0,workers:w.ants.length-1};
+  for(const b of w.brood) counts[b.stage]++;
+  return counts;
+}
+function chapter(w){
+  const n=stages(w);
+  if(w.version===3&&n.workers>=29)return '성숙한 군락';
+  if(n.workers>=99)return '성숙한 군락';
+  if(n.workers>=30)return '군락 확장';
+  if(n.workers)return '일꾼의 첫 세대';
+  if(n.pupa)return '번데기의 변화';
+  if(n.larva)return '애벌레 돌보기';
+  if(n.egg)return '첫 산란';
+  if(w.cuts.length)return '여왕의 첫 둥지';
+  return '터를 찾는 여왕';
+}
+const memo=new WeakMap();
+function extent(w){
+  let bounds=memo.get(w);
+  const top=w.version===3?106:1060;
+  if(!bounds||bounds.length>w.cuts.length) bounds={x0:w.nest.x,x1:w.nest.x,z0:top,z1:top,length:0};
+  for(;bounds.length<w.cuts.length;bounds.length++){
+    const p=w.cuts[bounds.length];
+    bounds.x0=Math.min(bounds.x0,p.x-p.r);bounds.x1=Math.max(bounds.x1,p.x+p.r);
+    bounds.z0=Math.min(bounds.z0,p.z-p.r);bounds.z1=Math.max(bounds.z1,p.z+p.r);
+  }
+  memo.set(w,bounds);
+  return bounds;
+}
+function tourCamera(w,mode='story'){
+  const cam=newCamera(w.version===2);
+  cam.mode=mode;
+  direct(w,cam,0,true);
+  return cam;
+}
+function direct(w,cam,dt,instant=false){
+  if(!cam.mode)return;
+  const q=w.ants[0], nest=w.nest;
+  const portrait=innerHeight>innerWidth;
+  const homeScale=frame(newCamera(w.version===2),innerWidth,innerHeight).scale;
+  const units=Math.min(innerWidth,innerHeight)/homeScale;
+  const phase=cam.mode;
+  const seconds=w.tick/60;
+  let pitch=.075,yaw=.05,target,span;
+  if(phase==='pile'||(phase==='story'&&guide(w).surface)){
+    target=[94.5,15,108.4];span=portrait?32:26;
+    pitch=.26;yaw=-.22;
+  }else if(phase==='queen'||(phase==='story'&&seconds<21)){
+    // Aim slightly downwards on the surface, then level out for the shaft.
+    const entry=clamp((q.z-(w.version===3?97:1051))/11,0,1);
+    pitch=.06+.39*entry;
+    yaw=.09+.17*entry;
+    target=[q.x,q.y,q.z];
+    span=phase==='queen'?(portrait?24:29):35+Math.min(18,seconds*.92);
+  }else if(phase==='nest'||(phase==='story'&&(w.ants.length<2||seconds<95))){
+    target=[nest.x,nest.y,nest.z+1];
+    span=portrait?39:46;
+  }else{
+    const {x0,x1,z0,z1}=extent(w);
+    target=[(x0+x1)*.5,15,(z0+z1)*.5+2];
+    const spanX=(x1-x0+33)*Math.min(1,innerHeight/innerWidth);
+    const spanZ=(z1-z0+28)*Math.min(1,innerWidth/innerHeight);
+    span=Math.max(50,1.23*spanX,1.48*spanZ);
+  }
+  const zoom=clamp(units/span,1,22*cam.factor);
+  const alpha=instant?1:1-Math.exp(-dt/(phase==='queen'?42:phase==='story'&&seconds<21?80:425));
+  cam.zoom+=alpha*(zoom-cam.zoom);
+  cam.pitch+=alpha*(pitch-cam.pitch);
+  cam.yaw+=alpha*(yaw-cam.yaw);
+  for(let i=0;i<3;i++)cam.target[i]+=alpha*(target[i]-cam.target[i]);
+}
+function mapView(canvas,w,cam){
+  const ctx=canvas.getContext('2d'),width=canvas.width,height=canvas.height;
+  ctx.clearRect(0,0,width,height);
+  const sx=width/1700,sy=height/1200;
+  ctx.fillStyle='rgba(44,148,204,.22)';
+  ctx.fillRect(0,140*sy,width,height);
+  ctx.fillStyle='#84ddeb';
+  for(const c of w.cuts)ctx.fillRect(c.x*sx-1,height-c.z*sy-1,2,2);
+  ctx.fillStyle='#edfaff';
+  for(const a of w.ants)ctx.fillRect(a.x*sx-1,height-a.z*sy-1,2,2);
+  const q=w.ants[0];
+  ctx.fillStyle='#ffc15b';ctx.beginPath();ctx.arc(q.x*sx,height-q.z*sy,5,0,Math.PI*2);ctx.fill();
+  const f=frame(cam,innerWidth,innerHeight);
+  const dx=Math.max(10,innerWidth/f.scale*sx),dz=Math.max(10,innerHeight/f.scale*sy);
+  ctx.strokeStyle='rgba(248,249,255,.9)';ctx.lineWidth=1.8;
+  ctx.strokeRect(cam.target[0]*sx-dx/2,height-cam.target[2]*sy-dz/2,dx,dz);
+}
+
+return {stages,chapter,extent,tourCamera,direct,mapView};
+})();
+// src/experience/main.mjs
+const __antModule0=(()=>{
+
+const {createWorld,tickWorld,restoreWorld,inspectWorld,serializeWorld,CUT_LIMIT,tapGlass} = __antModule1;
+
+const {newCamera,track,frame,focusAt,pan,project,clamp,glassPoint} = __antModule5;
+
+const {makeRenderer} = __antModule6;
+
+const {makeSound} = __antModule11;
+
+const {createFounding,createCompact,advanceFounding,saveFounding,loadFounding,tapFounding,FOUNDING_CUT_LIMIT,COMPACT_CUT_LIMIT} = __antModule12;
+
+const {tourCamera,stages,direct,chapter,mapView} = __antModule13;
+
+const {guide} = __antModule14;
+
+const $=id=>document.getElementById(id);
+const canvas=$('view'),hud=$('hud'),menu=$('menu'),manual=$('manual');
+const names={explore:'탐색',dig:'굴착',carry:'운반',drop:'투하',rest:'휴식',lay:'산란',feed:'섭식',tend:'돌봄'};
+const icons={
+  tap:'M8 13V6a2 2 0 0 1 4 0v6m0-3 6 2q2 1 2 4l-1 6H9l-6-7q0-3 5-1M5 8a5 5 0 1 1 10 0',
+  pause:'M8 5v14M16 5v14',play:'M6 4l14 8-14 8Z',plus:'M5 12h14M12 5v14',minus:'M5 12h14',
+  x:'M5 5l14 14M19 5 5 19',follow:'M9 3H4v5m11-5h5v5M4 16v5h5m11-5v5h-5M15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0',
+  home:'M3 8V5h4m10 0h4v3M3 16v3h4m10 0h4v-3M7 9h10v6H7Z',
+  full:'M4 9V4h5m6 0h5v5M9 20H4v-5m16 0v5h-5',
+  sun:'M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5',
+  moon:'M20.6 14.3A9 9 0 0 1 9.7 3.4a9 9 0 1 0 10.9 10.9Z',
+  eye:'M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  stats:'M4 20V10m5 10V4m6 16v-7m5 7V7',
+  settings:'M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0m6 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  save:'M12 3v12M7 10l5 5 5-5M4 16v4h16v-4',load:'M12 15V3m-5 5 5-5 5 5M4 16v4h16v-4',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01'
+};
+function icon(button,name){
+  const path=button.querySelector('path');
+  if(path)path.setAttribute('d',icons[name]);
+  else button.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[name]+'"/></svg>');
+  if(button.title)button.setAttribute('aria-label',button.title);
+}
+for(const b of document.querySelectorAll('[data-icon]'))icon(b,b.dataset.icon);
+let timer;
+function notify(message){
+  clearTimeout(timer);
+  $('notice').textContent=message;
+  timer=setTimeout(()=>$('notice').textContent='',3300);
+}
+const key=v=>'antworks:habitat:v'+v;
+// The first launch of the original-size queen mode starts in its own slot.
+// Previously selected v1/v2 habitats are available unchanged in Settings.
+const activeKey='antworks:habitat:lastMode';
+const habitatNames={1:'일개미 사육장',2:'대형 여왕 사육장',3:'원래 크기 여왕 사육장'};
+const isFamily=()=>world.version===2||world.version===3;
+const isLarge=()=>world.version===2;
+const sizeChoice=()=>world.version===3?'compact':isLarge()?'queen':String(world.ants.length);
+const encode=()=>isFamily()?saveFounding(world):serializeWorld(world);
+function decode(s){
+  return [2,3].includes(JSON.parse(s)?.version)?loadFounding(s):restoreWorld(s);
+}
+let lastWorkers=0;
+function syncMode(){
+  const royal=isFamily();
+  $('guideOptions').hidden=$('pile').hidden=world.version!==3;
+  seen.clear();remaining=0;$('caption').textContent='';
+  setAuto(false);
+  lastWorkers=world.ants.length-1;
+  document.body.classList.toggle('large',royal);
+  document.body.classList.toggle('compact',world.version===3);
+  for(const id of ['royal','views'])$(id).hidden=!royal;
+  $('worldMap').hidden=!isLarge();
+  $('size').value=sizeChoice();
+  const phoneQueen=world.version===3&&matchMedia('(max-width: 695px) and (orientation: portrait)').matches;
+  cam=isLarge()||phoneQueen?tourCamera(world):newCamera();
+  dirty=true;
+}
+const audio=makeSound();
+let lidOpen=false,knocking=false;
+let world,cam=newCamera(),draw,day=0,paused=false,rate=1,eco=false,hidden=false,dirty=true,canSave=true;
+let historyView=null;
+const seen=new Set();
+let automatic=false,captions=true,remaining=0;
+function setAuto(on){
+  automatic=on;
+  $('smart').setAttribute('aria-pressed',String(on));
+  $('smart').textContent='자동 배속 '+(on?'켬':'끔');
+  $('speed').setAttribute('aria-pressed',String(on));
+  rate=on?guide(world).rate:1;
+  $('speed').textContent=rate+'×';
+  dirty=true;
+}
+function explain(dt){
+  const {line,rate:guided}=guide(world);
+  if(automatic&&guided!==rate){
+    rate=guided;
+    $('speed').textContent=rate+'×';
+  }
+  remaining=Math.max(0,remaining-dt);
+  if(!captions||cam.follow!==null||!$('report').hidden||hidden||(!automatic&&rate>=10&&world.ants.length<30)){
+    remaining=0;
+  }else if(!remaining&&line&&!seen.has(line)){
+    $('caption').textContent=line;seen.add(line);remaining=3950;
+  }
+  if(!remaining&&$('caption').textContent)$('caption').textContent='';
+}
+const halt=()=>paused||menu.open||manual.open||document.hidden||!!historyView;
+function fresh(count,seed,seconds){
+  const w=createWorld({count,seed});
+  tickWorld(w,seconds*60);
+  return w;
+}
+function start(){
+  const override={'#classic':1,'#large':2,'#original':3}[location.hash];
+  let version=override||3;
+  try{
+    const selected=Number(localStorage.getItem(activeKey));
+    if(!override&&[1,2,3].includes(selected))version=selected;
+    const saved=localStorage.getItem(key(version));
+    if(saved){
+      const loaded=decode(saved);
+      if(loaded.version!==version)throw Error('Habitat version mismatch');
+      world=loaded;
+    }
+  }catch{
+    canSave=false;
+    notify('이전 기록을 읽지 못해 자동 저장을 멈췄습니다. 파일 저장을 이용하세요.');
+  }
+  if(!world)world=version===1?fresh(30,731,95):version===2?createFounding():createCompact();
+  syncMode();
+  if(world.version===3){
+    setAuto(true);
+    cam=tourCamera(world);
+  }
+  draw=makeRenderer(canvas);
+}
+function save(){
+  if(!canSave||!world)return;
+  try{
+    localStorage.setItem(key(world.version),encode());
+  }catch{
+    canSave=false;
+    notify('자동 저장을 사용할 수 없습니다. 설정에서 파일로 저장하세요.');
+  }
+}
+function error(err){
+  $('problem').hidden=false;
+  $('problem').textContent='ANTWORKS를 표시할 수 없습니다.\n'+err.message;
+  console.error(err);
+}
+function viewFrame(){return frame(cam,canvas.clientWidth,canvas.clientHeight);}
+function focus(id){
+  cam.mode=null;
+  cam.follow=id;
+  if(id!==null){
+    cam.zoom=Math.max(isLarge()?76:6.5,cam.zoom);
+    track(cam,world.ants);
+  }
+  dirty=true;
+}
+function pad(n){return String(n).padStart(2,'0');}
+function update(){
+  const royal=isFamily();
+  if(royal){
+    const counts=stages(world),q=world.ants[0];
+    $('overview').hidden=world.version!==3;
+    $('chapter').textContent=chapter(world);
+    $('progress').textContent=q.startledUntil>world.tick?'진동 감지':('여왕 · '+names[q.action]+' 중');
+    $('eggs').textContent=counts.egg;$('larvae').textContent=counts.larva;
+    $('pupae').textContent=counts.pupa;$('workers').textContent=counts.workers;
+    $('reserve').value=world.energy;
+    $('energy').textContent=world.energy+'%';
+    $('nest').disabled=!world.laid&&world.phase!=='nursery';
+    for(const b of $('views').children)b.setAttribute('aria-pressed',String(cam.mode===b.id||(!cam.mode&&cam.follow===null&&cam.zoom===1&&b.id==='overview')));
+    if(!lastWorkers&&counts.workers&&(isLarge()||!captions))notify('첫 일꾼이 태어났습니다.');
+    lastWorkers=counts.workers;
+    if(!hidden&&isLarge())mapView($('map'),world,cam);
+  }
+  const t=Math.floor(world.tick/60);
+  $('time').textContent=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(pad).join(':');
+  $('count').textContent=world.ants.length;
+  $('zoom').textContent=cam.zoom.toFixed(1)+'×';
+  $('tag').hidden=cam.follow===null;
+  $('follow').setAttribute('aria-pressed',String(cam.follow!==null));
+  if(cam.follow!==null){
+    const a=world.ants[cam.follow-1];
+    $('worker').textContent=a.queen?'QUEEN  /  01':'ANT  /  '+pad(a.id-(royal?1:0));
+    $('activity').textContent=(a.startledUntil>world.tick?'진동 감지':names[a.action]+' 중')+'   ·   '+a.distance.toFixed(0)+' mm 이동';
+  }
+  if(!$('report').hidden){
+    if(royal){
+      $('review').disabled=!world.cuts.length;
+      const stats=[['산란 누계',world.laid+' 개'],['일꾼',world.ants.length-1+' 마리'],['굴착 횟수',world.cuts.length],['식량 공급',world.delivered],['식량 섭취',world.consumed],['남은 식량',world.food]];
+      if(world.version===3)stats.push(['입구에 쌓인 젤',world.pellets.length+' 조각']);
+      $('identity').textContent='군락 '+world.seed+' · 젤 '+(isLarge()?'1,700 × 1,060':'170 × 106')+' mm';
+      $('readings').innerHTML=stats.map(([label,val])=>'<div><dt>'+label+'</dt><dd>'+val+'</dd></div>').join('');
+      $('balance').textContent=!world.laid?'여왕이 둥지를 완성하면 스스로 알을 낳습니다.':
+        world.ants.length===1?'알은 애벌레와 번데기를 거쳐 일꾼으로 자랍니다.':
+        world.cuts.length>=(isLarge()?FOUNDING_CUT_LIMIT:COMPACT_CUT_LIMIT)?'굴착 한도 도달 · 순찰과 휴식 계속':'일꾼이 가져온 식량으로 여왕이 에너지를 회복합니다.';
+      return;
+    }
+    const m=inspectWorld(world);
+    $('review').disabled=world.cuts.length===world.starterCount;
+    const counters=Object.keys(names).slice(0,5).map(k=>[names[k],world.ants.filter(a=>a.action===k).length+' 마리']);
+    const measures=[['굴착 횟수',world.cuts.length-world.starterCount],['제거한 젤',m.removed+' mm³'],['운반 중',m.carried+' mm³'],['쌓인 젤',m.deposited+' mm³']];
+    $('identity').textContent='군체 '+world.seed+'  ·  '+world.ants.length+'마리';
+    $('readings').innerHTML=[...counters,...measures].map(([label,val])=>'<div><dt>'+label+'</dt><dd>'+val+'</dd></div>').join('');
+    $('balance').textContent=(m.removed===m.carried+m.deposited?'수량 일치':'수량 불일치')+(world.cuts.length>=CUT_LIMIT?' · 굴착 한도 도달':' · 초기 구멍 제외');
+  }
+}
+let last=0,remainder=0,lastRead=-1000;
+function review(){
+  if(knocking)knockingMode();
+  historyView={previous:cam,elapsed:0,total:world.cuts.length-(world.starterCount||0),playing:true,shown:-1};
+  cam=isFamily()?tourCamera(world,'network'):newCamera();
+  $('history').hidden=false;
+  $('scrub').max=historyView.total;
+  $('replayPause').textContent='멈춤';
+  hud.classList.add('idle');hud.inert=true;dirty=true;
+}
+function exitReview(){
+  cam=historyView.previous;
+  historyView=null;
+  hud.classList.remove('idle');hud.inert=false;
+  $('history').hidden=true;last=0;dirty=true;
+}
+function setReplay(on){
+  const h=historyView;
+  if(on&&h.elapsed>=1)h.elapsed=0;
+  h.playing=on;
+  $('replayPause').textContent=on?'멈춤':h.elapsed>=1?'다시 보기':'재생';
+}
+function replay(dt){
+  const h=historyView;
+  if(h.playing&&!document.hidden)h.elapsed=clamp(h.elapsed+dt/13000,0,1);
+  if(h.elapsed>=1&&h.playing)setReplay(false);
+  const count=Math.round(h.total*h.elapsed);
+  if(count!==h.shown||dirty){
+    const cuts=world.cuts.slice(0,(world.starterCount||0)+count);
+    draw({version:world.version,nest:world.nest,ants:[],pellets:[],cuts,tick:0,historySource:h},cam,day,eco,lidOpen);
+    $('scrub').value=count;
+    $('index').textContent=count+' / '+h.total;
+    h.shown=count;dirty=false;
+  }
+}
+function animate(now){
+  if(eco && now-last<60&&!dirty){requestAnimationFrame(animate);return;}
+  const dt=last?Math.min(now-last,150):0;
+  last=now;
+  if(historyView){
+    audio.update(world,cam,false);
+    replay(dt);
+    requestAnimationFrame(animate);return;
+  }
+  let ticks=0;
+  if(!halt()){
+    if(world.version===3)explain(dt);
+    remainder+=dt*.06*rate;
+    ticks=Math.floor(remainder);
+    remainder-=ticks;
+    if(ticks)(isFamily()?advanceFounding:tickWorld)(world,ticks);
+  }
+  audio.update(world,cam,!halt());
+  if(ticks||dirty){
+    if(isFamily()&&cam.mode)direct(world,cam,dt*Math.min(6,Math.sqrt(rate)));
+    else track(cam,world.ants);
+    draw(world,cam,day,eco,lidOpen);
+    if(dirty||now-lastRead>180||isFamily()&&world.ants.length!==lastWorkers+1){lastRead=now; update();}
+    dirty=false;
+  }
+  requestAnimationFrame(animate);
+}
+function play(){
+  paused=!paused;
+  $('pause').title=paused?'재생 (Space)':'일시 정지 (Space)';
+  icon($('pause'),paused?'play':'pause');
+  $('lamp').style.background=paused?'#ffcc78':'';
+  dirty=true;
+}
+function speed(){
+  if(automatic){setAuto(false);return;}
+  rate=rate===1?3:rate===3?10:rate===10?30:rate===30&&isFamily()?120:1;
+  $('speed').textContent=rate+'×';
+}
+function lighting(){
+  day=1-day;
+  icon($('light'),day?'moon':'sun');
+  dirty=true;
+}
+function desk(){
+  cam=newCamera(isLarge());dirty=true;
+}
+function tour(mode){
+  if(!isFamily()||$(mode).disabled)return;
+  cam=tourCamera(world,mode);dirty=true;
+}
+function zoom(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2){
+  if(cam.mode==='queen')cam.follow=1;
+  cam.mode=null;
+  focusAt(cam,canvas.clientWidth,canvas.clientHeight,x,y,cam.zoom*factor);dirty=true;
+}
+function nextAnt(){
+  const a=cam.follow===null?(world.ants.find(a=>a.load&&(isFamily()||a.z<90)) || world.ants[isFamily()&&world.ants.length>1?1:0]):world.ants[cam.follow%world.ants.length];
+  focus(a.id);
+}
+function stats(){
+  $('report').hidden=!$('report').hidden;
+  $('stats').setAttribute('aria-pressed',String(!$('report').hidden));
+  dirty=true;
+}
+async function full(){
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch{notify('브라우저의 전체 화면 기능을 이용하세요.');}
+}
+function hide(){
+  hidden=!hidden;
+  hud.classList.toggle('idle',hidden);
+  hud.inert=hidden;
+  if(hidden)notify(matchMedia('(pointer: coarse)').matches?'화면을 한 번 터치하면 조작부가 돌아옵니다.':'빈 곳을 클릭하거나 H를 누르면 조작부가 돌아옵니다.');
+  else notify('');
+}
+function replaceWorld(w){
+  world=w;
+  remainder=0;syncMode();canSave=true;
+  rate=1;$('speed').textContent='1×';
+  if(paused)play();
+  save();
+  if(canSave)try{localStorage.setItem(activeKey,String(w.version));}catch{}
+  menu.close();
+}
+function download(url,filename){
+  const a=document.createElement('a');
+  a.download=filename;a.href=url;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function saveFile(){
+  const blob=new Blob([encode()],{type:'application/json'});
+  download(URL.createObjectURL(blob),'ANTWORKS-'+world.seed+'-'+world.tick+'.json');
+}
+function snapshot(){
+  draw(world,cam,day,eco,lidOpen);
+  canvas.toBlob(blob=>{
+    if(blob)download(URL.createObjectURL(blob),'ANTWORKS-'+world.seed+'-'+world.tick+'.png');
+    else notify('사진을 저장할 수 없습니다.');
+  });
+}
+function openMenu(){
+  save();
+  $('size').value=sizeChoice();
+  $('age').value='0';
+  const available=[];
+  try{
+    for(const v of [3,2,1])if(v!==world.version&&localStorage.getItem(key(v)))available.push(v);
+  }catch{}
+  for(const [i,button] of [$('switchSaved'),$('otherSaved')].entries()){
+    const v=available[i];
+    button.parentElement.hidden=!v;
+    button.hidden=!v;
+    if(v){
+      button.dataset.version=v;
+      button.textContent=habitatNames[v]+' 이어보기';
+    }
+  }
+  $('autosave').textContent=canSave?'이 브라우저에서 20초마다 자동 저장합니다. 다른 곳에서도 열려면 파일로 저장하세요.':'이 브라우저에서 자동 저장이 꺼져 있습니다. 파일로 저장하세요.';
+  menu.showModal();
+}
+async function importFile(){
+  const file=$('file').files[0];
+  $('file').value='';
+  if(!file)return;
+  try{
+    if(file.size>16000000)throw Error('File too large');
+    const w=decode(await file.text());
+    if(!confirm(habitatNames[w.version]+'의 자동 저장을 이 파일로 교체할까요?'))return;
+    replaceWorld(w);notify('저장한 사육장을 불러왔습니다.');
+  }catch{
+    $('autosave').textContent='저장 형식 또는 수량이 맞지 않습니다. 현재 사육장은 유지됩니다.';
+  }
+}
+function knockingMode(){
+  knocking=!knocking;
+  $('tap').setAttribute('aria-pressed',String(knocking));
+  canvas.style.cursor=knocking?'crosshair':'';
+  notify(knocking?'유리에서 두드릴 곳을 누르세요.':'두드리기 해제');
+}
+function knock(x,y){
+  const point=glassPoint(viewFrame(),x,y);
+  if(!point){notify('사육장의 유리 안쪽을 눌러주세요.');return;}
+  if(paused){notify('재생 후 두드릴 수 있습니다.');return;}
+  const count=(isFamily()?tapFounding:tapGlass)(world,point[0],point[2]);
+  audio.tap();
+  knockingMode();
+  const ring=$('ring');
+  ring.style.left=x+'px';ring.style.top=y+'px';
+  ring.animate([{opacity:1,transform:'scale(.1)'},{opacity:0,transform:'scale(1.8)'}],510);
+  notify(count+'마리가 진동을 감지했습니다.');
+}
+function lid(){
+  lidOpen=!lidOpen;
+  $('lid').textContent=lidOpen?'뚜껑 덮기':'뚜껑 열기';
+  dirty=true;
+}
+async function sound(){
+  const on=await audio.toggle();
+  audio.update(world,cam,!halt());
+  $('sound').textContent=on?'효과음 켬':'효과음 끔';
+  $('sound').setAttribute('aria-pressed',String(on));
+}
+function setup(){
+  function resume(e){
+    try{
+      const version=Number(e.currentTarget.dataset.version);
+      const w=decode(localStorage.getItem(key(version)));
+      if(w.version!==version)throw Error('Habitat version mismatch');
+      replaceWorld(w);
+    }catch{$('autosave').textContent='이전 저장을 읽을 수 없어 현재 군체를 유지합니다.';}
+  }
+  const events={
+    smart:()=>{
+      setAuto(!automatic);
+      if(automatic)tour('story');
+    },
+    subtitles:()=>{
+      captions=!captions;
+      $('subtitles').textContent='행동 자막 '+(captions?'켬':'끔');
+      $('subtitles').setAttribute('aria-pressed',String(captions));
+      if(captions)seen.delete(guide(world).line);
+      remaining=0;$('caption').textContent='';
+    },
+    pile:()=>{stats();tour('pile');},
+    overview:desk,queen:()=>tour('queen'),network:()=>tour('network'),story:()=>tour('story'),nest:()=>tour('nest'),
+    switchSaved:resume,otherSaved:resume,
+    review,return:exitReview,replayPause:()=>setReplay(!historyView.playing),
+    pause:play,speed,light:lighting,home:desk,stats,closeStats:stats,follow:nextAnt,observe:hide,
+    lid,tap:knockingMode,sound,
+    plus:()=>zoom(1.45),minus:()=>zoom(1/1.45),full,help:()=>manual.showModal(),
+    settings:openMenu,save:saveFile,load:()=>$('file').click(),snapshot,
+    reset:()=>{
+      const v=$('size').value==='compact'?3:$('size').value==='queen'?2:1;
+      if(!confirm(habitatNames[v]+'을 새로 시작할까요? 선택한 모드의 자동 저장을 덮어씁니다.'))return;
+      const seed=crypto.getRandomValues(new Uint32Array(1))[0];
+      const seconds=Number($('age').value);
+      if(v!==1){
+        const w=v===3?createCompact({seed}):createFounding({seed});
+        advanceFounding(w,seconds*60);replaceWorld(w);
+      }else replaceWorld(fresh(Number($('size').value),seed,seconds));
+      notify('새 군체를 관찰합니다.');
+    },
+    eco:()=>{
+      eco=!eco;dirty=true;
+      $('eco').textContent=eco?'절전 모드 켬':'절전 모드 끔';
+      $('eco').setAttribute('aria-pressed',String(eco));
+    }
+  };
+  for(const [id,handler] of Object.entries(events))$(id).addEventListener('click',handler);
+  for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+  for(const d of [menu,manual])d.onclose=()=>{last=0;dirty=true;};
+  $('file').onchange=importFile;
+  $('map').onclick=e=>{
+    const b=$('map').getBoundingClientRect();
+    cam.mode=null;cam.follow=null;
+    cam.target=[1700*(e.clientX-b.left)/b.width,15,1200*(1-(e.clientY-b.top)/b.height)];
+    cam.zoom=clamp(cam.zoom,6,18);dirty=true;
+  };
+  $('scrub').oninput=()=>{
+    historyView.elapsed=Number($('scrub').value)/historyView.total;
+    setReplay(false);
+  };
+  window.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||manual.open||menu.open)return;
+    if(historyView){
+      if(e.code==='Escape')exitReview();
+      if(e.code==='Space'){e.preventDefault();if(!e.repeat)setReplay(!historyView.playing);}
+      return;
+    }
+    const binding={Space:play,KeyT:speed,KeyN:nextAnt,Digit0:desk,KeyH:hide,KeyL:lighting,KeyF:full,KeyC:lid,KeyK:knockingMode,
+      KeyA:events.story,KeyB:events.nest,KeyQ:events.queen,KeyG:events.network,
+      Equal:events.plus,Minus:events.minus,Escape:()=>{if(hidden)hide();else if(knocking)knockingMode();else if(!$('report').hidden)stats();else desk();}};
+    if(binding[e.code]){e.preventDefault();if(!e.repeat)binding[e.code]();}
+  });
+  canvas.oncontextmenu=e=>e.preventDefault();
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode?20:1),-250,250)*.0018),e.clientX,e.clientY);
+  },{passive:false});
+  let moved=false,mode='rotate',origin;
+  const pointers=new Map();
+  const distance=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+  canvas.onpointerdown=e=>{
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,e);
+    if(pointers.size===1){
+      origin=e;moved=false;
+      mode=(e.button!==0||e.shiftKey)?'pan':'rotate';
+    }else moved=true;
+  };
+  canvas.onpointermove=e=>{
+    const prev=pointers.get(e.pointerId);
+    if(!prev)return;
+    if(!moved&&distance(e,origin)<3)return;
+    moved=true;
+    if(cam.mode==='queen')cam.follow=1;
+    cam.mode=null;
+    pointers.set(e.pointerId,e);
+    const other=[...pointers.values()].find(v=>v.pointerId!==e.pointerId);
+    const dx=e.clientX-prev.clientX,dy=e.clientY-prev.clientY;
+    if(other){
+      zoom(clamp(distance(e,other)/Math.max(1,distance(prev,other)),.75,1.33),(e.clientX+other.clientX)/2,(e.clientY+other.clientY)/2);
+    }else if(mode==='pan')pan(cam,viewFrame(),dx,dy);
+    else{
+      cam.yaw-=dx*.006;
+      cam.pitch=clamp(cam.pitch+dy*.005,-.085,1.36);
+    }
+    dirty=true;
+  };
+  canvas.onpointercancel=e=>pointers.delete(e.pointerId);
+  canvas.onpointerup=e=>{
+    pointers.delete(e.pointerId);
+    if(moved||e.button!==0||historyView)return;
+    if(hidden){hide();return;}
+    if(knocking){knock(e.clientX,e.clientY);return;}
+    const f=viewFrame();
+    let best=null,d=Infinity;
+    for(const a of world.ants){
+      const p=project(f,a);
+      const diff=Math.hypot(p.x-e.clientX,p.y-e.clientY);
+      if(diff<d&&diff<Math.max(17,p.scale*4)){best=a.id;d=diff;}
+    }
+    focus(best);
+  };
+  window.addEventListener('resize',()=>{
+    // Reframe guided views even while paused. Leave manually chosen views alone.
+    if(isFamily()&&cam.mode)direct(world,cam,0,true);
+    dirty=true;
+  });
+  window.addEventListener('pagehide',save);
+  document.addEventListener('visibilitychange',()=>{last=0;audio.update(world,cam,!halt());if(document.hidden)save();else dirty=true;});
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();paused=true;save();notify('그래픽 연결이 끊겨 진행을 일시 정지했습니다.');});
+  canvas.addEventListener('webglcontextrestored',()=>{draw=makeRenderer(canvas);paused=false;dirty=true;notify('그래픽을 복구했습니다.');});
+  setInterval(()=>{if(!halt())save();},20000);
+}
+try {start();setup();requestAnimationFrame(animate);}catch(e){error(e);}
+
+return {};
+})();</script>
+</body>
+</html>
